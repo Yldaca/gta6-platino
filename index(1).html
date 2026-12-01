@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Platino GTA VI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: compagno di caccia ai trofei, asciutto, da giocatore
+   IDEA: la checklist del telefono in gioco, sotto il cielo rosa di Vice City
+   PICTURE: una mensola di 54 tacche, una per trofeo, che si colora col grado
+   COLOUR and TYPE: rosa Vice dominante, verde acqua per il fatto, oro per il platino; Barlow Condensed + Barlow
+   LAYOUT: banda rosa col progresso, filtri fissi, capitoli a fisarmonica, collegamento PSN e backup in fondo */
+:root{color-scheme:light dark;
+--bg:light-dark(#fff7ef,#0b2427);--card:light-dark(#fff,#11343a);--ink:light-dark(#24171d,#f4eee9);
+--mut:light-dark(#77646c,#a6bebf);--line:light-dark(#f0e0d4,#1f4a50);--band:light-dark(#e2306c,#b51e53);
+--teal:light-dark(#0e7c78,#33c6b8);--accent:light-dark(#c21f58,#ff6b98);
+--pl:#9cc3e6;--go:#e7ab25;--si:#aab3bd;--br:#c07a4e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.sec-t,.big{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;text-wrap:balance}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.band{padding:clamp(22px,4vw,48px) max(5vw,16px)}
+.wrap{max-width:1000px;margin:0 auto}
+.hero{background:var(--band);color:#fff}
+.hero-top{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+h1{font-size:clamp(34px,6vw,52px);margin:0}
+.chip{border:1.5px solid rgba(255,255,255,.7);background:transparent;color:#fff;border-radius:99px;padding:9px 16px;min-height:44px;font-weight:600;white-space:nowrap}
+.chip:hover{background:rgba(255,255,255,.14)}
+.score{display:flex;align-items:center;gap:18px;margin:18px 0 14px}
+.big{font-size:clamp(56px,11vw,96px)}
+.score .cnt{font-size:18px;opacity:.92}
+#plat{margin-left:auto;width:76px;height:76px;border-radius:50%;border:2px dashed rgba(255,255,255,.6);background:transparent;display:grid;place-items:center;flex:none}
+#plat svg{width:36px;height:36px;fill:rgba(255,255,255,.55)}
+#plat.on{border:3px solid #fff;background:var(--pl);box-shadow:0 0 0 6px rgba(255,255,255,.2)}
+#plat.on svg{fill:#fff}
+.ticks{display:grid;grid-template-columns:repeat(27,minmax(0,1fr));gap:4px}
+.tk{height:26px;border-radius:4px;background:rgba(255,255,255,.22)}
+.tk.g-g{box-shadow:inset 0 -3px 0 var(--go)}.tk.g-s{box-shadow:inset 0 -3px 0 var(--si)}.tk.g-b{box-shadow:inset 0 -3px 0 color-mix(in srgb,var(--br) 70%,transparent)}
+.tk.on{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.85)}
+.tk.on.g-g{background:var(--go)}.tk.on.g-s{background:var(--si)}.tk.on.g-b{background:var(--br)}
+.grades{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:12px;font-size:15px}
+.grades span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.dot{width:11px;height:11px;border-radius:50%;display:inline-block}
+.dot.g-g{background:var(--go)}.dot.g-s{background:var(--si)}.dot.g-b{background:var(--br)}
+.save{margin:10px 0 0;font-size:13px;opacity:.85}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px max(5vw,16px)}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:3px}
+.seg button{border:0;background:transparent;border-radius:9px;padding:8px 13px;min-height:40px;font-weight:600;color:var(--mut)}
+.seg button[aria-pressed=true]{background:var(--band);color:#fff}
+#q{flex:1 1 180px;min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:8px 14px;font-size:16px}
+.sw{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-weight:600;cursor:pointer}
+.sw input{width:20px;height:20px;accent-color:var(--band)}
+.know{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px;margin:18px 0 6px;padding:0;list-style:none;font-size:14.5px;color:var(--mut)}
+.know li{border-left:3px solid var(--band);padding:2px 0 2px 10px}
+.know b{color:var(--ink)}
+main{padding:8px max(5vw,16px) 30px}
+.sec{margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.sec-h{width:100%;display:flex;align-items:center;gap:12px;border:0;background:transparent;padding:14px 16px;min-height:56px;text-align:left}
+.sec-t{font-size:26px}
+.sec-s{font-size:14px;color:var(--mut)}
+.sec-n{margin-left:auto;font-weight:600;color:var(--mut);white-space:nowrap}
+.sec-n.full{color:var(--teal)}
+.chev{width:22px;height:22px;flex:none;fill:none;stroke:var(--mut);stroke-width:2.2;transition:transform .2s}
+[aria-expanded=true]>.chev{transform:rotate(180deg)}
+.row{display:grid;grid-template-columns:56px minmax(0,1fr);border-top:1px solid var(--line)}
+.chk{border:0;background:transparent;display:grid;place-items:center;min-height:60px}
+.chk svg{width:30px;height:30px;border-radius:50%;border:2px solid var(--mut);fill:none;stroke:transparent;stroke-width:3;padding:4px}
+.done .chk svg{background:var(--teal);border-color:var(--teal);stroke:#fff}
+.rh{display:flex;align-items:center;gap:10px;border:0;background:transparent;text-align:left;padding:10px 14px 10px 0;min-height:60px}
+.cup{width:22px;height:22px;flex:none}
+.cup.g-p{fill:var(--pl)}.cup.g-g{fill:var(--go)}.cup.g-s{fill:var(--si)}.cup.g-b{fill:var(--br)}
+.rt{flex:1;display:flex;flex-direction:column}
+.rn{font-weight:600;font-size:17px}
+.done .rn{color:var(--mut);text-decoration:line-through;text-decoration-thickness:1.5px}
+.rn.hid{color:var(--mut);font-style:italic}
+.rd{font-size:14px;color:var(--mut)}
+.mini{display:block;height:4px;border-radius:2px;background:var(--line);margin-top:6px;max-width:220px}
+.mini i,.bar2 i{display:block;height:100%;border-radius:inherit;background:var(--teal)}
+.tag{font-size:12.5px;font-weight:600;border-radius:99px;padding:3px 9px;white-space:nowrap;border:1px solid currentColor}
+.k-st{color:var(--mut)}.k-sb{color:var(--teal)}.k-mc{color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.pan{grid-column:1/-1;padding:4px 16px 18px 56px}
+.pan dl{margin:0 0 12px;display:grid;grid-template-columns:auto 1fr;gap:4px 14px}
+.pan dt{font-weight:600;color:var(--mut);font-size:14px;padding-top:1px}
+.pan dd{margin:0}
+.lab{display:block;font-weight:600;color:var(--mut);font-size:14px;margin:10px 0 6px}
+.ctl{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--bg);border-radius:10px;min-height:44px;padding:8px 16px;font-weight:600}
+.btn:hover{border-color:var(--mut)}
+.btn.sq{width:44px;padding:0;font-size:22px}
+.btn.main{background:var(--band);border-color:var(--band);color:#fff}
+.num{width:110px;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:16px;text-align:right;background:var(--card)}
+.of{color:var(--mut);white-space:nowrap}
+.bar2{height:8px;border-radius:4px;background:var(--line);margin-top:10px}
+textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:16px;background:var(--bg);resize:vertical}
+.when{margin:10px 0 0;font-size:14px;color:var(--teal);font-weight:600}
+.mut{color:var(--mut)}
+.empty{margin:0;padding:14px 16px;border-top:1px solid var(--line);color:var(--mut)}
+.set{border-top:1px solid var(--line)}
+.set h2{font-size:30px;margin:0 0 6px}
+.set p{margin:0 0 14px;max-width:62ch}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px 20px;margin-bottom:12px}
+.grid2 label{font-weight:600;font-size:14px;color:var(--mut)}
+.grid2 input{display:block;width:100%;margin-top:6px;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:16px;background:var(--card)}
+.acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.msg{font-size:14.5px;color:var(--mut)}.msg.err{color:var(--accent)}
+.note{border:1px solid var(--accent);border-radius:12px;padding:12px 14px;color:var(--ink)}
+.sp{height:28px}
+footer{padding:0 max(5vw,16px) 40px;font-size:13px;color:var(--mut)}
+.rp{display:block;font-size:13.5px;color:var(--teal);font-weight:600;margin-top:2px}
+.goal{margin:2px 0 14px;padding:12px 14px;border-radius:12px;background:var(--bg);border:1px solid var(--line)}
+.left{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;font-size:28px;line-height:1.1;margin:0 0 8px}
+.goal .bar2{margin-top:0}
+.sm{font-size:14px;margin:8px 0 0}
+.subt{display:block;font-weight:600;color:var(--mut);font-size:14px;margin:16px 0 2px}
+.gh{display:flex;justify-content:space-between;gap:10px;margin:14px 0 2px;font-weight:600;font-size:14px;color:var(--mut)}
+.gh b{white-space:nowrap}
+.it{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:transparent;padding:8px 2px;min-height:48px}
+.it svg{width:24px;height:24px;flex:none;border-radius:6px;border:2px solid var(--mut);fill:none;stroke:transparent;stroke-width:3;padding:2px}
+.it.on svg{background:var(--teal);border-color:var(--teal);stroke:#fff}
+.it.on .il{color:var(--mut);text-decoration:line-through}
+.it>span:nth-child(2),.mrow>span:first-child{flex:1;display:flex;flex-direction:column}
+.il{font-weight:600}.is{font-size:13.5px;color:var(--mut)}
+.ip{white-space:nowrap;color:var(--mut);font-variant-numeric:tabular-nums}
+.mrow{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding:8px 0;flex-wrap:wrap}
+.mctl{display:flex;align-items:center;gap:6px;margin-left:auto}
+.num.sm{width:66px;text-align:center;padding:8px 4px}
+.mof{color:var(--mut);white-space:nowrap;min-width:38px}
+.set{border-top:1px solid var(--line)}
+.seth{width:100%;display:flex;align-items:center;gap:10px;border:0;background:transparent;padding:10px 2px;min-height:48px;text-align:left}
+.seth .il{flex:1}.seth b{white-space:nowrap;color:var(--mut)}.set.full .seth b{color:var(--teal)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px;padding:4px 0 10px}
+.cd{min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-weight:600;color:var(--mut)}
+.cd.on{background:var(--teal);border-color:var(--teal);color:#fff}
+.set .acts{padding-bottom:12px}
+.gl{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(70px,1fr) minmax(0,1.3fr);gap:14px;align-items:center;width:100%;border:0;border-top:1px solid var(--line);background:transparent;padding:10px 16px;min-height:52px;text-align:left}
+.gn{font-weight:600}
+.gb{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.gb i{display:block;height:100%;background:var(--teal)}
+.gv{font-size:14px;color:var(--mut);text-align:right}
+@media(max-width:600px){.gl{grid-template-columns:minmax(0,1fr) auto;gap:6px 12px}.gb{grid-column:1/-1;grid-row:2}.left{font-size:24px}}
+@media(max-width:600px){.ticks{grid-template-columns:repeat(18,minmax(0,1fr))}.tk{height:20px}#plat{width:62px;height:62px}.tag{display:none}.pan{padding-left:16px}.pan dl{grid-template-columns:1fr}.score{gap:12px}}
+@media(prefers-reduced-motion:reduce){.chev{transition:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="cup" viewBox="0 0 24 24"><path d="M7 2h10v2h4v4a5 5 0 0 1-5 5h-.4A5 5 0 0 1 13 15.9V18h3.5v4h-9v-4H11v-2.1A5 5 0 0 1 8.4 13H8a5 5 0 0 1-5-5V4h4V2zm0 4H5v2a3 3 0 0 0 2 2.8V6zm10 0v4.8A3 3 0 0 0 19 8V6h-2z"/></symbol>
+ <symbol id="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+ <symbol id="ok" viewBox="0 0 24 24"><path d="M5 12.5l4.3 4.3L19 7.2"/></symbol>
+</svg>
+
+<header class="band hero">
+ <div class="wrap">
+  <div class="hero-top">
+   <h1>Platino GTA VI</h1>
+   <button class="chip" id="syncChip" type="button">Collega PSN</button>
+  </div>
+  <div class="score">
+   <span class="big" id="pct">0%</span>
+   <span class="cnt" id="cnt">0 di 54 trofei</span>
+   <button id="plat" type="button" aria-pressed="false" aria-label="Platino: Vice Got a Price!" title="Vice Got a Price! · Platino"><svg><use href="#cup"/></svg></button>
+  </div>
+  <div class="ticks" id="ticks"></div>
+  <div class="grades" id="grades"></div>
+  <p class="save" id="save">Salvato in questo browser</p>
+ </div>
+</header>
+
+<div class="bar">
+ <div class="wrap">
+  <div class="seg" role="group" aria-label="Filtro">
+   <button type="button" data-f="all">Tutti</button><button type="button" data-f="todo">Mancanti</button><button type="button" data-f="done">Ottenuti</button>
+  </div>
+  <input id="q" type="search" placeholder="Cerca trofeo" aria-label="Cerca trofeo" autocomplete="off">
+  <label class="sw"><input type="checkbox" id="spoil"> Spoiler</label>
+ </div>
+</div>
+
+<main>
+ <div class="wrap">
+  <ul class="know">
+   <li><b>Un solo mancabile:</b> la meditazione sul balcone con Lucia nel Capitolo 1. Le guide non concordano se serva al trofeo: falla.</li>
+   <li><b>Trucchi:</b> disattivano i trofei sul salvataggio in uso. Tieni un salvataggio manuale pulito.</li>
+   <li><b>Niente online:</b> tutti i 55 trofei si fanno in single player.</li>
+  </ul>
+  <div id="list"></div>
+ </div>
+</main>
+
+<section class="band set" id="psn">
+ <div class="wrap">
+  <h2>Collegamento PlayStation</h2>
+  <p>I trofei arrivano dal tuo account tramite il tuo Worker Cloudflare (istruzioni nel README). Quelli ottenuti si spuntano da soli; le spunte manuali restano.</p>
+  <p class="note" id="claudeNote" hidden>Su claude.ai questa pagina non può contattare server esterni, quindi qui funziona solo la spunta manuale (salvata sul tuo account Claude, anche da iPhone). Per la sincronizzazione PSN apri la copia su GitHub Pages.</p>
+  <div id="psnForm">
+   <div class="grid2">
+    <label>Indirizzo del Worker<input id="wUrl" type="url" inputmode="url" placeholder="https://gta6-trofei.tuonome.workers.dev" autocomplete="off"></label>
+    <label>Chiave di accesso (facoltativa)<input id="wKey" type="password" autocomplete="off"></label>
+   </div>
+   <div class="acts">
+    <button class="btn main" id="syncNow" type="button">Sincronizza ora</button>
+    <label class="sw"><input type="checkbox" id="auto"> Aggiorna da solo ogni 2 minuti</label>
+   </div>
+   <p class="msg" id="syncMsg" role="status"></p>
+  </div>
+  <div class="sp"></div>
+  <h2>Backup</h2>
+  <p>Copia il codice per spostare i progressi su un altro browser, poi incollalo lì e premi Importa.</p>
+  <textarea id="bk" rows="3" aria-label="Codice di backup" placeholder="Il codice di backup compare qui"></textarea>
+  <div class="acts" style="margin-top:10px">
+   <button class="btn" id="exp" type="button">Copia backup</button>
+   <button class="btn" id="imp" type="button">Importa</button>
+   <button class="btn" id="reset" type="button">Azzera tutto</button>
+  </div>
+  <p class="msg" id="bkMsg" role="status"></p>
+ </div>
+</section>
+
+<footer><div class="wrap">Lista ufficiale di 55 trofei (pubblicata il 18 novembre 2026). Capitoli e consigli vengono dalle guide uscite al lancio; per alcuni trofei nascosti il requisito non è ancora confermato.</div></footer>
+
+<script>
+{
+const LI=a=>a.map(([k,l,s,p,g])=>({k,l,s,p,g}));
+const grp=(g,a)=>a.map(([k,l,s,p])=>[k,l,s,p,g]);
+const SUB={
+ master:{type:"list",title:"Le 9 attività da provare",items:LI([["fish","Pesca"],["hunt","Caccia"],["golf","Golf"],["range","Poligono di tiro"],["pool","Biliardo"],["hoop","Basket","fai almeno un canestro"],["arcade","Gioco arcade","uno qualsiasi dei 4"],["race","Vinci una gara","auto, sfida di gara o drone"],["stunt","Un'acrobazia","salto, volo sotto un ponte, base jump…"]])},
+ topfun:{type:"list",title:"Le 14 località dei droni",items:LI([["hamlet","Hamlet"],["watson","Watson Bay"],["capri","Capri"],["buckskin","Buckskin Swamp"],["balsero","Balsero"],["downtown","Downtown"],["dalton","Dalton Island","serve una barca o un aereo"],["vicebeach","Vice Beach"],["waning","Waning Sands"],["ambrosia","Ambrosia"],["gellhorn","Port Gellhorn"],["draper","Draper Island"],["moreau","Moreau Sawmill"],["millport","Millport"]])},
+ shoot:{type:"multi",title:"Ori per sfida (Griffin 3 livelli, Rodgers Ranch 4)",need:42,items:[
+  {k:"g1",l:"Griffin · 3-Point Range",s:"la velocità conta più del centro",max:3},
+  {k:"g2",l:"Griffin · Hook Range",s:"prima il bersaglio rotante in alto, poi in senso orario",max:3},
+  {k:"g3",l:"Griffin · Loop Range",s:"rallentatore sui piccoli bersagli rossi",max:3},
+  {k:"g4",l:"Griffin · Maze Range",s:"come Hook e Loop",max:3},
+  {k:"g5",l:"Griffin · Compound Range",s:"segui la minimappa: rosa armi, rosso nemici",max:3},
+  {k:"g6",l:"Griffin · Villa Range",s:"i bersagli compaiono da vicino: un unico giro delle case",max:3},
+  {k:"r1",l:"Rodgers Ranch · Market Range",s:"pistola: spara veloce, ignora il centro",max:4},
+  {k:"r2",l:"Rodgers Ranch · Zombie Range",s:"col mitra al corpo, col fucile a pompa alla testa",max:4},
+  {k:"r3",l:"Rodgers Ranch · Hunting Range",s:"al livello Master zero errori",max:4},
+  {k:"r4",l:"Rodgers Ranch · Saloon Range",s:"uno o due colpi al corpo, poi alla testa",max:4},
+  {k:"r5",l:"Rodgers Ranch · Cops & Robbers Range",s:"cecchino, tutti in testa; in Advanced risparmia il poliziotto",max:4},
+  {k:"r6",l:"Rodgers Ranch · Alien Range",s:"due colpi al corpo, poi alla testa",max:4}]},
+ races:{type:"multi",title:"Gare vinte per circuito (40 in tutto)",need:20,items:[
+  {k:"hnr",l:"Hit 'N Run VC",s:"Salton, La Perle, Ocean Beach, Gloriana Key · dopo «Dealer's Choice» (Cap. 3)",max:9},
+  {k:"ac",l:"Animal Crackers",s:"Grayson, Redshaw's, Ranchers, Big Pine · Lummox e Mariana County",max:8},
+  {k:"gir",l:"Gellhorn International Raceway",s:"si apre con «Gellhorn Raceway – Introduction»",max:11},
+  {k:"boone",l:"Boone Speedway",s:"gare a eliminazione · sud-ovest di Hamlet",max:2},
+  {k:"amb",l:"Ambrosia Raceway",s:"demolition derby · nord di Ambrosia",max:2},
+  {k:"mud",l:"Thrillbilly Mud Club",s:"6 su sterrato + 2 ovali · dal Cap. 2 con Billy",max:8}]},
+ arcade:{type:"list",title:"I 4 giochi (ne basta uno finito)",need:1,items:LI([["tl","Tenebrae Lux"],["st3","Street Trash III"],["tjr","Time Jackers Rewind"],["bfyb","Bang For Your Buck","solo ai cabinati arcade"]])},
+ strangers:{type:"list",title:"Le 8 serie che contano",items:LI([["kirk","Kirk"],["kyle","Kyle"],["alvan","Alvan","turisti scomparsi"],["yago","Yago"],["pete","Pilot Pete"],["merle","Dr. Merle","No Flushers"],["freddie","Freddie"],["papa","Papa Audacity"]])},
+ med:{type:"list",title:"Le 18 meditazioni (icona viola)",items:LI([
+  ...grp("Casa di Jason · solo Capitolo 1",[["m1","Sul balcone con Lucia","se l'hai saltata, nel Cap. 2 compare «Learn to Meditate Together»"]]),
+  ...grp("Smooth Sand · banco di sabbia a ovest di Capri (Mariana County)",[["m2","Jason"],["m3","Lucia"]]),
+  ...grp("Swamp · pontile vicino alla torretta, Buckskin Swamp (Kelly County)",[["m4","Jason"],["m5","Lucia"]]),
+  ...grp("Worn Stone · Emerald River a Camp Moonflower (Kelly County)",[["m6","Jason"],["m7","Lucia"]]),
+  ...grp("Red Rocks · binari sulla statale a Manifest Canyon (Kelly County)",[["m8","Jason"],["m9","Lucia"]]),
+  ...grp("Water Wheel · cartiera in rovina a sud di Moreau (Lummox County)",[["m10","Jason"],["m11","Lucia"]]),
+  ...grp("Jutting Cliff · torre sopra la miniera, Mount Kalaga (Lummox County)",[["m12","Jason"],["m13","Lucia"]]),
+  ...grp("Waterfall · nord-ovest di Tallaloko, sopra la cascata (Lummox County)",[["m14","Jason"],["m15","Lucia"]]),
+  ...grp("Seaside · scogli a est di Waning Sands (Leonard County)",[["m16","Jason"],["m17","Lucia"]]),
+  ...grp("Ascent Mountain · cerchio di pietre in cima al Mount Kalaga",[["m18","Ultima meditazione","compare solo dopo aver fatto tutte le altre"]])])},
+ cards:{type:"cards",title:"I 18 set: tocca un set e segna le carte trovate (stesso ordine del menu Progressi)",need:3,sets:[
+  {k:"vcf",l:"Vice City Flamingos",n:24},{k:"vcn",l:"Vice City Narcos",n:24},{k:"vcm",l:"Vice City Manatees",n:24},{k:"vcfc",l:"Vice City Club De Fútbol",n:30},
+  {k:"lcs",l:"Liberty City Swingers",n:24},{k:"lcp",l:"Liberty City Penetrators",n:24},{k:"lcw",l:"Liberty City Wrath",n:24},
+  {k:"lsc",l:"Los Santos Corkers",n:24},{k:"lsp",l:"Los Santos Panic",n:24},{k:"lspo",l:"Los Santos Pounders",n:24},
+  {k:"bw",l:"Backyard Wrestling",n:12},{k:"anth",l:"America's Next Top Hooker",n:24},{k:"dd",l:"Delights Dancers",n:18},
+  {k:"jhd",l:"Jack of Hearts Dancers",n:36},{k:"n9d",l:"Nine1Nine Dancers",n:36},{k:"lor",l:"The Legends of Ratface",n:36},
+  {k:"rw",l:"Right Wing: America's Hero",n:36},{k:"ecu",l:"Ed Comics Universe",n:36}]},
+ waink:{type:"multi",title:"Luoghi WAiNK per tipo (108 in tutto)",need:100,items:[
+  {k:"lm",l:"Landmark",max:31},{k:"cu",l:"Curiosità",max:35},{k:"sc",l:"Sculture",max:23},{k:"pw",l:"Cartelloni Peewees",max:4},{k:"nf",l:"Tag No Flusher",max:15}]},
+ stunts:{type:"multi",title:"Acrobazie per tipo (397 in tutto)",need:250,items:[
+  {k:"jump",l:"Salti",max:130},{k:"bridge",l:"Voli sotto i ponti",s:"i più rapidi da fare",max:202},{k:"knife",l:"Knife flight",max:40},{k:"base",l:"Base jump",max:25}]},
+ gangs:{type:"gangs",title:"Le 39 operazioni, divise per gang",items:LI([
+  ...grp("Kingfishers",[["o1","Fishing Shacks"],["o2","Sunrise RV Park"],["o3","Manatee Motel"]]),
+  ...grp("Kolts & Associates",[["o4","Kingpin Bowling","anche per il trofeo Let's Go Bowling"],["o5","June Warehouse"],["o6","La Cascara Motel"],["o7","Brooks Boatworks"],["o8","Stash House"]]),
+  ...grp("M7",[["o9","M7 Compound"],["o10","Weed Grow"]]),
+  ...grp("La Polilla Negra",[["o11","Palmer Fishing Warehouse"],["o12","Watson Bay Safehouse"]]),
+  ...grp("Final Chapter",[["o13","Farm Fix Meth Lab"],["o14","Biker Hideout"],["o15","Hog Stars Garage"],["o16","Irons Building Supply","buon posto anche per Gunslinger"]]),
+  ...grp("San4San",[["o17","Sound4Sond Studio"],["o18","La Perle Trap House"],["o19","Illegal Sneaker Trade"],["o20","JanJak's Garage"],["o21","Parlor Apartments"]]),
+  ...grp("PTT Youngin$",[["o22","Southside Trap House"],["o23","Kamar Devon Community Center"]]),
+  ...grp("The Guardia Brothers",[["o24","Saber Shipping Yard"],["o25","Casa Guardia"],["o26","Saber Shipping Facility"]]),
+  ...grp("Altri criminali",[["o27","Exotic Animals Front"],["o28","Mill Station Radar Base"],["o29","Industrial Weed Grow"],["o30","Slator Towing Inc"],["o31","Leonida Carrier Warehouse"],["o32","Cigar Import Front"],["o33","Chatfield Storage & Logistics"],["o34","Ocean Beach Lab"],["o35","Vespucci Mansion"],["o36","Gas Station Meth Front"],["o37","Walker Farm"],["o38","Backroom Weed Front"],["o39","Carter Mining Boathouse"]])])},
+ garages:{type:"list",title:"Gli 8 garage da comprare (prezzi dalle guide)",items:LI([["mitchel","Mitchel Auto Center","Kelly County",4000],["persist","Persistence Road Garage","Leonard County",9500],["7th","7th Avenue Garage","Vice-Dale County",12000],["snb","Store 'N' Bolt","Ambrosia",16800],["wyatt","Wyatt Motors","Ambrosia",21600],["vela","Vela Rota Drive Garage","Capri",24000],["bonita","Bonita Court Garage","Vice City",34000],["atlantic","Atlantic Court Garage","Ocean Beach",40000]])},
+ longroad:{type:"list",title:"I 35 requisiti del 100% (lista visibile in gioco solo dopo la storia)",items:LI([
+  ...grp("Storia e incarichi",[["s1","Finisci la storia"],["s2","100 incarichi facoltativi","icone viola, o nere con lettere rosa"],["s3","39/39 operazioni delle gang ripulite","prendi tutti gli oggetti chiave"],["s4","22/22 colpi in banca completi","cassetto e cassaforte"],["s5","7/7 Payday Loans completi"],["s6","34/35 Smash 'n' Grab completi","anche la cassaforte sul retro"],["s7","50/91 rapine nei negozi (Stick Up)"],["s8","100.000 $ di narcotici ricettati"],["s9","100.000 $ di gioielli ricettati"],["s10","250.000 $ di banconote segnate ricettate"],["s11","8/8 caveau delle grandi banche"],["s12","200.000 $ di veicoli ricettati","le richieste di Randy pagano di più"]]),
+  ...grp("Esplorazione e attività",[["e1","5/7 set di tesori di Kenton"],["e2","15/18 set di carte collezionabili"],["e3","100 luoghi WAiNK"],["e4","33/33 scoperte subacquee","i relitti della storia di Kenton"],["e5","30/34 riviste, libri e fumetti","contano solo quelli unici"],["e6","15/18 meditazioni"],["e7","100/125 Cocaine Flamingos distrutti","quelli col becco bianco e nero"],["e8","2/2 playlist uniche","scansiona i manifesti"],["e9","70/79 stili scoperti","riviste, tatuaggi, orologi di lusso"],["e10","30/40 gare uniche vinte"],["e11","10/13 ori nelle sfide di gara"],["e12","42/42 ori al poligono"],["e13","4/4 videogiochi avviati","basta avviarli e uscire"],["e14","5/7 avversari di biliardo battuti"],["e15","2/3 minigolf giocati"],["e16","90/100 canestri diversi"],["e17","42/42 gare di droni","la terza di ogni località basta finirla"],["e18","300/397 acrobazie"],["e19","70/80 sfide"],["e20","15/15 Target Deck di Bret","solo Jason, caccia pulita"]]),
+  ...grp("Scoperta",[["d1","200/277 veicoli scansionati con WAiNK"],["d2","50/66 armi trovate","basta averle in mano, anche raccolte dai nemici"],["d3","100/255 animali studiati","col binocolo, non serve cacciarli"]])])}
+};
+const T=[
+{i:1,n:"Vice Got a Price!",g:"p",s:"plat",d:"Ottieni tutti gli altri trofei.",tip:"Arriva da solo quando hai tutti gli altri 54."},
+{i:2,n:"Just Like Paradise",g:"b",h:1,s:"c1",k:"st",d:"Completa Gone Fishing.",tip:"Una delle prime missioni del Capitolo 1: non si può mancare."},
+{i:3,n:"Paradise Lost",g:"b",h:1,s:"c1",k:"st",d:"Completa il Capitolo 1.",tip:"Arriva seguendo la storia."},
+{i:4,n:"T**s Ass Drug Money",g:"b",h:1,s:"c2",k:"st",d:"Completa il Capitolo 2.",tip:"Arriva seguendo la storia."},
+{i:5,n:"Vice City, Baby!",g:"b",h:1,s:"c3",k:"st",d:"Completa il Capitolo 3.",tip:"Arriva seguendo la storia."},
+{i:6,n:"Top Of The World, Ma",g:"b",h:1,s:"c4",k:"st",d:"Completa il Capitolo 4.",tip:"Arriva seguendo la storia."},
+{i:7,n:"You Gotta Know When to Get Off",g:"g",h:1,s:"c5",k:"st",d:"Completa la missione finale.",tip:"Ultima missione della storia."},
+{i:8,n:"Trust",g:"b",h:1,s:"c2",k:"st",d:"Completa Breakfast Run.",tip:"Missione di storia del Capitolo 2."},
+{i:9,n:"Break the Bank",g:"b",h:1,s:"c3",k:"st",d:"Completa The Cartel Heist.",tip:"Missione di storia del Capitolo 3."},
+{i:10,n:"Family Matters",g:"b",h:1,s:"c4",k:"st",d:"Completa Child's Play.",tip:"Missione di storia del Capitolo 4."},
+{i:11,n:"DWNFALL",g:"b",h:1,s:"c4",k:"st",d:"Completa Headliners.",tip:"Missione di storia del Capitolo 4."},
+{i:12,n:"Hi-Jacked",g:"b",h:1,s:"c4",k:"st",d:"Completa VCIA Takedown.",tip:"Missione di storia del Capitolo 4."},
+{i:13,n:"Snow Storm",g:"b",h:1,s:"c5",k:"st",d:"Completa Operation Savage Glory.",tip:"Missione di storia del Capitolo 5."},
+{i:14,n:"A Long Road",g:"g",s:"free",d:"Raggiungi il 100% di completamento.",tip:"Il più lungo: circa 200 ore per il platino secondo le guide. Niente è mancabile e molti requisiti chiedono solo una parte del totale. La lista ufficiale è in Progressi > Statistiche > 100% dopo la storia.",sub:SUB.longroad,u:["requisito","requisiti"]},
+{i:15,n:"Cunning Stunts",g:"s",s:"free",d:"Completa 250 acrobazie.",tip:"Contano salti, voli sotto i ponti, knife flight e base jump. Per il 100% ne servono 300.",sub:SUB.stunts,u:["acrobazia","acrobazie"]},
+{i:16,n:"Master of None",g:"b",s:"free",d:"Prova ogni tipo di attività almeno una volta.",tip:"Basta provarle, non serve vincere (tranne la gara).",sub:SUB.master,u:["attività","attività"]},
+{i:17,n:"The Shootist",g:"s",s:"free",d:"Medaglia d'oro in tutte le sfide del poligono di tiro.",tip:"42 ori in 12 sfide: Griffin (nord-ovest di Vice City) e Rodgers Ranch (nord-est di Port Gellhorn). Compra il permesso da 5 $ dal commesso; le armi a noleggio (10 $) bastano per tutti gli ori. A Griffin conviene Lucia.",sub:SUB.shoot,u:["oro","ori"]},
+{i:18,n:"Top Fun",g:"b",s:"free",d:"Vinci una gara di droni Top Fun in ogni località.",tip:"14 località con 3 gare ciascuna: per il trofeo basta una vittoria per località. Per il 100% servono tutte e 42 (batti il par nelle prime due, la terza basta finirla).",sub:SUB.topfun,u:["località","località"]},
+{i:19,n:"Earn Cash, Not Kudos",g:"b",s:"free",d:"Vinci 20 gare diverse.",tip:"Contano 20 gare diverse su 40 (icone blu). Per il 100% ne servono 30.",sub:SUB.races,u:["gara","gare"]},
+{i:20,n:"Baited My Tackle",g:"b",s:"c1",k:"sb",d:"Batti Cal in una sfida di pesca.",tip:"Le sfide di pesca di Cal si aprono dopo la missione Feng Shui."},
+{i:21,n:"Stick Fiddler",g:"b",s:"free",d:"Completa un gioco arcade.",tip:"Basta arrivare alla fine di uno dei 4 videogiochi.",sub:SUB.arcade,u:["gioco","giochi"]},
+{i:22,n:"Road to Rehabilitation",g:"b",h:1,s:"c3",k:"sb",d:"Completa la missione finale per Andy.",tip:"Missioni di Andy: solo con Lucia, dal Capitolo 3."},
+{i:23,n:"This Was No Boat Accident",g:"b",h:1,s:"c1",k:"sb",d:"Completa la missione finale per Kenton.",tip:"Caccia al tesoro di Kenton: parte nel Capitolo 1."},
+{i:24,n:"The Lone Rider",g:"b",h:1,s:"c2",k:"sb",d:"Completa la missione finale per Billy.",tip:"Missioni di Billy: si aprono dopo Coffee Break."},
+{i:25,n:"Strangers & Freaks",g:"s",s:"free",d:"Completa 8 serie di missioni per sconosciuti in tutta Leonida.",tip:"Le missioni di Moses, Tyrone, Andy, Billy ed Eddie non contano.",sub:SUB.strangers,u:["serie","serie"]},
+{i:26,n:"Supply & Demand",g:"b",h:1,s:"c4",k:"sb",d:"Completa la missione finale per Randy.",tip:"La Wish List di Randy si apre dopo aver finito il Capitolo 3."},
+{i:27,n:"Spin On This!",g:"b",h:1,s:"c3",k:"sb",d:"Completa la missione finale per Tyrone.",tip:"Missioni dei laboratori di Tyrone: solo con Jason, nel Capitolo 3."},
+{i:28,n:"Positive Mental Attitude",g:"b",s:"c1",k:"mc",d:"Medita in tutti i punti di Leonida.",tip:"18 meditazioni in 10 punti: quasi tutti contano due volte, una con Jason e una con Lucia. La prima è sul balcone nel Capitolo 1 e le guide non concordano se serva: falla. Per il 100% ne bastano 15.",sub:SUB.med,u:["meditazione","meditazioni"]},
+{i:29,n:"Fair Game",g:"b",h:1,s:"c2",k:"sb",d:"Caccia un animale unico per Bret.",tip:"Missioni di caccia di Bret: si aprono dopo Coffee Break."},
+{i:30,n:"Don't Touch My Deck",g:"s",s:"free",d:"Completa 3 set di carte collezionabili.",tip:"480 carte in 18 set, dopo Gone Fishing. Le trovi nelle cabine telefoniche gialle, nelle cassette degli attrezzi o appoggiate sui mobili. Vendere una carta non la toglie dalla collezione. Per il 100% servono 15 set.",sub:SUB.cards,u:["set","set"]},
+{i:31,n:"You WAiNKer!",g:"s",s:"free",d:"Usa WAiNK It in 100 luoghi.",tip:"Ne bastano 100 dei 108, di qualsiasi tipo.",sub:SUB.waink,u:["luogo","luoghi"]},
+{i:32,n:"One Last Thing",g:"b",s:"free",d:"Completa 50 sfide.",tip:"50 delle 80 sfide; per il 100% ne servono 70. Molte arrivano da sole.",x:50,u:["sfida","sfide"]},
+{i:33,n:"Hot Together",g:"b",s:"c2",k:"sb",d:"Semina un livello di ricercato a 4 stelle insieme al partner.",tip:"Esci in auto dalla zona rossa con il partner: consigliato il tunnel ferroviario a nord di Ambrosia. Arriva anche da solo durante i colpi ai caveau."},
+{i:34,n:"Retail Therapy",g:"b",s:"free",d:"Rapina 3 negozi di fila con il partner senza perdere il livello di ricercato.",tip:"Le guide consigliano le 3 gioiellerie a nord di Vice City."},
+{i:35,n:"Whip It Good",g:"b",s:"free",d:"Scopri 100 veicoli.",tip:"Scansiona i veicoli con WAiNK: 100 dei 277 modelli (per il 100% ne servono 200).",x:100,u:["veicolo","veicoli"]},
+{i:36,n:"Gunslinger",g:"b",s:"free",d:"Abbatti 5 nemici con un solo uso del Combat Focus.",tip:"Consigliata l'operazione Irons Building Supply ad Ambrosia, con Adrenalina e fucili a pompa da vicino."},
+{i:37,n:"Catch Me If You Can",g:"b",h:1,s:"free",d:"Fai una partenza fuori programma al VCIA.",tip:"Ruba un grande aereo passeggeri a un terminal del VCIA, decolla e allontanati di 1 km. Il più comodo è ai terminal E3/E4."},
+{i:38,n:"Challenging Tank",g:"b",h:1,s:"free",d:"«Kinda hot in these Rhinos.»",tip:"Ruba un carro armato alla Mile Zero Air Station (Mariana County) e spara ai nemici finché non si sblocca."},
+{i:39,n:"Sneakthief",g:"b",s:"c3",k:"sb",d:"Rapina una gioielleria senza farti scoprire.",tip:"Con la Snap Gun, senza farti vedere. Consigliata Richardson Jewelry & Diamonds a Vice City (Jewelry Jobs di Yasmani, Cap. 3)."},
+{i:40,n:"Maximum Withdrawal",g:"s",s:"c4",k:"sb",d:"Rapina 5 caveau di banca e fuggi.",tip:"5 degli 8 grandi caveau (per il 100% servono tutti). Segui i furgoni portavalori fino alla banca ed entra quando il caveau è aperto.",x:5,u:["caveau","caveau"]},
+{i:41,n:"A Classic Blitz Play",g:"b",s:"free",d:"Rapina un furgone portavalori e fuggi.",tip:"Furgoni portavalori in strada, oppure durante la fuga da un caveau."},
+{i:42,n:"The Goodtime State",g:"b",s:"free",d:"Esplora tutta Leonida.",tip:"Togli la nebbia da tutta la mappa: in aereo si fa prima."},
+{i:43,n:"Pest Control",g:"b",s:"free",d:"Rapina un'attività illegale di ogni gang.",tip:"Ne basta una per gang. Sulla mappa: Rapine > Operazioni illegali (icona gialla). Per il 100% vanno ripulite tutte e 39.",sub:SUB.gangs,u:["gang","gang"]},
+{i:44,n:"In The Beginning…",g:"b",h:1,s:"free",d:"Goditi un cocktail con vista su Ocean Beach.",tip:"Compra un Apple Martini all'Ocean View Rooftop Bar e bevilo accanto al bancone."},
+{i:45,n:"Capital Offense",g:"b",h:1,s:"free",d:"Esci sfondando la vetrina di un concessionario, in stile classico.",tip:"Ruba la Banshee blu dal concessionario nel sud di Vice City (serve il Key Cloner) e sfonda la vetrina. Conta solo quell'auto."},
+{i:46,n:"Let's Go Bowling",g:"b",h:1,s:"c2",k:"sb",d:"«Follow-through» al bowling di Kolt & Associates.",tip:"Al Kingpin Bowling (Port Gellhorn) prendi tutti e 3 gli oggetti chiave, uno è in cassaforte, e scappa. Puoi tornare più tardi."},
+{i:47,n:"Personal Best",g:"b",h:1,s:"free",d:"«A partnership with mass appeal.»",tip:"Forza al massimo per Jason e Lucia nello stesso momento: allenatevi insieme in palestra."},
+{i:48,n:"Actions Speak Louder",g:"b",h:1,s:"free",d:"«Choices made (for better or worse).»",tip:"500 azioni che cambiano il tuo Criminal Profile: arrivano giocando.",x:500,u:["azione","azioni"]},
+{i:49,n:"Bad Luck, I Guess",g:"b",h:1,s:"c3",k:"sb",d:"«Second time's the charm.»",tip:"Dopo Credit Check (Cap. 3) rapina il Payday Loans di Little Cuba con Lucia da sola e scappa a piedi: in auto non conta."},
+{i:50,n:"The Truth Is Out There",g:"b",h:1,s:"free",d:"«What the hell just happened?»",tip:"Da solo, di notte dopo le 2, sulla strada a nord-ovest dello Starlet Motel (Kelly County). Auto e UFO compaiono a caso: può servire più di un tentativo."},
+{i:51,n:"Ten Pin",g:"b",h:1,s:"free",d:"«Bowl 'em over with a melee drive-by.»",tip:"In moto o in bici, prendi a calci 10 pedoni entro 60 secondi. Meglio dove c'è folla: Vice City, Ocean Beach."},
+{i:52,n:"Dime on the Dollar",g:"b",s:"c3",k:"sb",d:"Guadagna 250.000 $ riciclando banconote segnate tramite i tuoi contatti.",tip:"Le banconote segnate arrivano da banche e Payday Loans e il totale si somma tra tutte le rapine. Yasmani a Vice City paga di più. Si apre con Credit Check (Cap. 3).",x:250000,m:1},
+{i:53,n:"Treat Yo Self",g:"b",s:"free",d:"Spendi 100.000 $ in tutti i negozi.",tip:"Armi, modifiche alle auto e tatuaggi sono il modo più veloce.",x:100000,m:1},
+{i:54,n:"Little Boxes",g:"b",s:"c2",k:"sb",d:"Compra tutte le proprietà con garage.",tip:"Dall'app Vice City Real Estate, dopo la missione Daily Driver (Cap. 2), o andando sul posto. I due garage gratis della storia non vanno comprati.",sub:SUB.garages,u:["garage","garage"]},
+{i:55,n:"On the Spot",g:"b",s:"c2",k:"sb",d:"Registra 10 veicoli sull'app Scooter Bros.",tip:"Da Moses a Port Gellhorn. Ti serve posto nei garage: usa auto economiche.",x:10,u:["veicolo","veicoli"]}
+];
+const SECS=[["c1","Capitolo 1"],["c2","Capitolo 2"],["c3","Capitolo 3"],["c4","Capitolo 4"],["c5","Capitolo 5"],["free","Fuori dai capitoli","si fanno quando vuoi"]];
+const GR={p:"Platino",g:"Oro",s:"Argento",b:"Bronzo"};
+const KIND={st:"Storia",sb:"Si sblocca qui",mc:"Possibile mancabile"};
+const byId=new Map(T.map(t=>[t.i,t]));
+const BASE=T.filter(t=>t.g!=="p");
+const VK=new Map();
+for(const t of T){if(!t.sub)continue;const m=new Map(),u=t.sub;
+ if(u.type==="cards")for(const set of u.sets)for(let n=1;n<=set.n;n++)m.set(set.k+"."+n,1);
+ else for(const it of u.items)m.set(it.k,it.max||1);
+ VK.set(t.i,m);}
+const LK="gta6-platino-v1",PK="gta6-platino-prefs";
+const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const nf=new Intl.NumberFormat("it-IT");
+const money=v=>nf.format(v)+" $";
+const hhmm=iso=>new Date(iso).toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"});
+const onClaude=/claude/i.test(location.hostname);
+
+function clean(d){
+ const o={u:+(d&&d.u)||0,t:{},rev:{}};const src=d&&d.t&&typeof d.t==="object"?d.t:{};
+ for(const t of T){const s=src[t.i];if(!s||typeof s!=="object")continue;const r={};
+  if(s.d)r.d=1;if(typeof s.at==="string"&&!isNaN(Date.parse(s.at)))r.at=s.at;if(s.src==="m"||s.src==="p")r.src=s.src;
+  const n=Number(s.n);if(t.x&&Number.isFinite(n)&&n>0)r.n=Math.min(t.x,Math.floor(n));
+  const pp=Number(s.pp);if(s.pp!=null&&Number.isFinite(pp)&&pp>0)r.pp=Math.min(100,Math.floor(pp));
+  const pt=Number(s.pt),pv=Number(s.pv);if(Number.isFinite(pt)&&pt>0&&pt<1e9&&Number.isFinite(pv)&&pv>=0){r.pt=Math.floor(pt);r.pv=Math.min(r.pt,Math.floor(pv));}
+  if(typeof s.note==="string"&&s.note)r.note=s.note.slice(0,2000);
+  if(VK.has(t.i)&&s.sub&&typeof s.sub==="object"){const vk=VK.get(t.i),sb={};for(const [k,x] of Object.entries(s.sub)){const m=vk.get(k),v=Number(x);if(m!=null&&Number.isFinite(v)&&v>0)sb[k]=Math.min(m,Math.floor(v));}if(Object.keys(sb).length)r.sub=sb;}
+  if(Object.keys(r).length)o.t[t.i]=r;}
+ const rv=d&&d.rev&&typeof d.rev==="object"?d.rev:{};for(const t of T)if(rv[t.i])o.rev[t.i]=1;
+ return o;
+}
+let S=clean(ls.get(LK)||{});
+let P=Object.assign({f:"all",spoil:false,closed:{},url:"",key:"",auto:true,last:""},ls.get(PK)||{});
+const OPEN=new Set(),OPENSET=new Set();let q="",dirty=false;
+const st=id=>S.t[id]||{};
+const done=id=>!!st(id).d;
+const shown=t=>!t.h||P.spoil||!!S.rev[t.i]||done(t.i);
+function setT(id,patch){S.t[id]=Object.assign({},S.t[id],patch);}
+function savePrefs(){ls.set(PK,P);}
+function touch(){S.u=Date.now();ls.set(LK,S);queueRemote();}
+function autoPlat(){if(BASE.every(t=>done(t.i))&&!done(1))setT(1,{d:1,at:new Date().toISOString(),src:"m"});}
+
+/* ---- progresso e "quanto manca" ---- */
+function prog(t){
+ const base=progManual(t),s=st(t.i);
+ if(t.x||!(s.pt>0)||s.pv==null)return base;
+ const pv=Math.min(s.pv,s.pt);
+ if(!base)return {cur:pv,need:s.pt,psn:1,pct:s.pt===100};
+ if(pv/s.pt<=base.cur/base.need)return base;
+ if(s.pt===base.need)return {cur:pv,need:base.need,psn:1,mine:base.raw??base.cur};
+ return {cur:pv,need:s.pt,psn:1,pct:s.pt===100,mine:base.raw??base.cur};
+}
+function progManual(t){
+ const s=st(t.i),v=s.sub||{},u=t.sub;
+ if(t.x)return {cur:Math.min(s.n||0,t.x),need:t.x};
+ if(!u)return null;
+ if(u.type==="list"){const c=u.items.filter(it=>v[it.k]).length;return {cur:c,need:u.need||u.items.length,of:u.items.length};}
+ if(u.type==="multi"){const c=u.items.reduce((a,it)=>a+Math.min(v[it.k]||0,it.max),0);return {cur:Math.min(c,u.need),raw:c,need:u.need,of:u.items.reduce((a,it)=>a+it.max,0)};}
+ if(u.type==="cards"){let full=0,found=0;for(const set of u.sets){let f=0;for(let n=1;n<=set.n;n++)if(v[set.k+"."+n])f++;found+=f;if(f===set.n)full++;}return {cur:Math.min(full,u.need),raw:full,need:u.need,of:u.sets.length,found};}
+ if(u.type==="gangs"){const gs=[...new Set(u.items.map(it=>it.g))];const c=gs.filter(g=>u.items.some(it=>it.g===g&&v[it.k])).length;return {cur:c,need:gs.length,ops:u.items.filter(it=>v[it.k]).length,opsTot:u.items.length};}
+ return null;
+}
+function itemName(it){return it.g&&it.l.length<8?it.g.split(" · ")[0]+" ("+it.l+")":it.l;}
+function leftText(t,p){
+ const left=Math.max(0,p.need-p.cur);if(!left)return "Obiettivo raggiunto";
+ if(t.m)return `Mancano ${money(left)}`;
+ if(p.pct)return `Manca il ${left}%`;
+ if(p.psn){const u=t.u||["",""];return `Mancano ${nf.format(left)} ${left===1?u[0]:u[1]}`.trim();}
+ const u=t.u||["",""];let s=`Mancano ${nf.format(left)} ${left===1?u[0]:u[1]}`.trim();
+ const v=st(t.i).sub||{};
+ if(t.sub&&t.sub.type==="list"){
+  const miss=t.sub.items.filter(it=>!v[it.k]);
+  if(t.sub.items.some(it=>it.p))s+=` · servono ${money(miss.reduce((a,it)=>a+(it.p||0),0))}`;
+  else if(left<=3&&p.need===t.sub.items.length)s+=": "+miss.map(itemName).join(", ");
+ }
+ if(t.sub&&t.sub.type==="gangs"&&left<=3){const u2=t.sub.items;s+=": "+[...new Set(u2.map(it=>it.g))].filter(g=>!u2.some(it=>it.g===g&&v[it.k])).join(", ");}
+ return s;
+}
+function curText(t,p){
+ if(t.m)return `${money(p.cur)} di ${money(p.need)}`;
+ if(p.pct)return `Al ${p.cur}% secondo la PS5`;
+ if(p.psn){const u=t.u||["",""];return `${nf.format(p.cur)} di ${nf.format(p.need)} ${u[1]} secondo la PS5`.replace(/\s+/g," ").trim();}
+ const u=t.u||["",""];let s=`${nf.format(p.raw??p.cur)} di ${nf.format(p.need)} ${u[1]}`;
+ if(p.of&&p.of!==p.need)s+=` (in tutto ${nf.format(p.of)})`;
+ if(p.found!=null)s+=` · ${nf.format(p.found)} carte trovate su 480`;
+ if(p.ops!=null)s+=` · ${p.ops} operazioni su ${p.opsTot}`;
+ return s.replace(/\s+/g," ").trim();
+}
+const pctOf=p=>Math.min(100,Math.round(p.cur/p.need*100));
+function afterProg(t,before){
+ const p=prog(t);
+ if(p&&p.cur>=p.need&&before<p.need&&!done(t.i))setT(t.i,{d:1,at:new Date().toISOString(),src:"m"});
+ autoPlat();touch();refreshRow(t.i);stats();renderGoals();
+}
+function setN(id,v){const t=byId.get(id),before=prog(t).cur;v=Math.max(0,Math.min(t.x,Math.round(Number(v)||0)));if(v===(st(id).n||0)){refreshRow(id);return;}setT(id,{n:v});afterProg(t,before);}
+function subSet(id,k,val){
+ const t=byId.get(id),max=VK.get(id)?.get(k);if(max==null)return;
+ const before=prog(t).cur,v=Object.assign({},st(id).sub);
+ val=Math.max(0,Math.min(max,Math.round(Number(val)||0)));
+ if((v[k]||0)===val){refreshRow(id);return;}
+ if(val)v[k]=val;else delete v[k];
+ setT(id,{sub:v});afterProg(t,before);
+}
+function setCards(id,setK,on){
+ const t=byId.get(id),set=t.sub.sets.find(x=>x.k===setK);if(!set)return;
+ const before=prog(t).cur,v=Object.assign({},st(id).sub);
+ for(let n=1;n<=set.n;n++){if(on)v[setK+"."+n]=1;else delete v[setK+"."+n];}
+ setT(id,{sub:v});afterProg(t,before);
+}
+function toggle(id){const now=!done(id);setT(id,{d:now?1:0,at:now?new Date().toISOString():null,src:now?"m":null});autoPlat();touch();refreshRow(id);stats();renderGoals();}
+
+function subLabels(t){const u=t.sub;if(!u)return "";return u.type==="cards"?u.sets.map(s=>s.l).join(" "):u.items.map(it=>it.l+" "+(it.g||"")+" "+(it.s||"")).join(" ");}
+function match(t){
+ if(P.f==="todo"&&done(t.i))return false;if(P.f==="done"&&!done(t.i))return false;
+ if(q){const hay=((shown(t)?[t.n,t.d,t.tip,subLabels(t)].join(" "):"trofeo nascosto")+" "+GR[t.g]).toLowerCase();if(!hay.includes(q))return false;}
+ return true;
+}
+function progHTML(t){
+ const p=prog(t);if(!p)return "";
+ let h=`<div class="goal"><p class="left">${esc(leftText(t,p))}</p><div class="bar2"><i style="width:${pctOf(p)}%"></i></div><p class="mut sm">${esc(curText(t,p))} · ${pctOf(p)}%</p>`;
+ const s=st(t.i);
+ if(s.pt>0&&s.pv!=null&&!p.psn&&!t.m)h+=`<p class="mut sm">Secondo la PS5: ${nf.format(s.pv)} di ${nf.format(s.pt)} (${s.pp||0}%)</p>`;
+ if(p.psn&&p.mine!=null&&t.sub)h+=`<p class="mut sm">Nella lista qui sotto ne hai segnati ${nf.format(p.mine)}: spunta gli altri per vedere quali mancano.</p>`;
+ return h+"</div>";
+}
+function subHTML(t){
+ const u=t.sub,v=st(t.i).sub||{};let h=`<span class="subt">${esc(u.title)}</span>`;
+ if(u.type==="list"||u.type==="gangs"){
+  let g;
+  for(const it of u.items){
+   if(it.g&&it.g!==g){g=it.g;const gi=u.items.filter(x=>x.g===g);h+=`<p class="gh"><span>${esc(g)}</span><b>${gi.filter(x=>v[x.k]).length}/${gi.length}</b></p>`;}
+   const on=!!v[it.k];
+   h+=`<button class="it${on?" on":""}" type="button" data-act="it" data-k="${esc(it.k)}" aria-pressed="${on}"><svg aria-hidden="true"><use href="#ok"/></svg><span><span class="il">${esc(it.l)}</span>${it.s?`<span class="is">${esc(it.s)}</span>`:""}</span>${it.p?`<span class="ip">${money(it.p)}</span>`:""}</button>`;
+  }
+  return h;
+ }
+ if(u.type==="multi")return h+u.items.map(it=>{const n=Math.min(v[it.k]||0,it.max);
+  return `<div class="mrow"><span><span class="il">${esc(it.l)}</span>${it.s?`<span class="is">${esc(it.s)}</span>`:""}</span><span class="mctl"><button class="btn sq" data-act="md" data-k="${esc(it.k)}" type="button" aria-label="Meno: ${esc(it.l)}">−</button><input class="num sm" data-act="mn" data-k="${esc(it.k)}" inputmode="numeric" value="${n}" aria-label="${esc(it.l)}"><button class="btn sq" data-act="mi" data-k="${esc(it.k)}" type="button" aria-label="Più: ${esc(it.l)}">+</button><span class="mof">/ ${it.max}</span></span></div>`;}).join("");
+ if(u.type==="cards")return h+u.sets.map(set=>{
+  let f=0;for(let n=1;n<=set.n;n++)if(v[set.k+"."+n])f++;
+  const open=OPENSET.has(t.i+":"+set.k);
+  let s=`<div class="set${f===set.n?" full":""}"><button class="seth" type="button" data-act="so" data-k="${set.k}" aria-expanded="${open}"><span class="il">${esc(set.l)}</span><b>${f}/${set.n}</b><svg class="chev" aria-hidden="true"><use href="#chev"/></svg></button>`;
+  if(open){s+=`<div class="cards">`;for(let n=1;n<=set.n;n++){const on=!!v[set.k+"."+n];s+=`<button class="cd${on?" on":""}" type="button" data-act="cd" data-k="${set.k}.${n}" aria-pressed="${on}" aria-label="${esc(set.l)}, carta ${n}">${n}</button>`;}
+   s+=`</div><div class="acts"><button class="btn" type="button" data-act="ca" data-k="${set.k}">Segna tutte</button><button class="btn" type="button" data-act="cc" data-k="${set.k}">Azzera set</button></div>`;}
+  return s+"</div>";}).join("");
+ return "";
+}
+function panHTML(t){
+ const s=st(t.i);
+ if(!shown(t))return `<p class="mut">Trofeo nascosto: nome e requisito possono svelare la trama.</p><button class="btn" data-act="rev" type="button">Mostra spoiler</button>`;
+ let h=`<dl><dt>Requisito</dt><dd>${esc(t.d)}</dd><dt>Come fare</dt><dd>${esc(t.tip)}</dd><dt>Grado</dt><dd>${GR[t.g]}</dd></dl>`;
+ h+=progHTML(t);
+ if(t.x){const n=s.n||0;h+=`<span class="lab">${t.m?"Quanto hai fatto finora ($)":"Quanti ne hai"}</span><div class="ctl"><button class="btn sq" data-act="dec" type="button" aria-label="Meno">−</button><input class="num" data-act="num" inputmode="numeric" value="${esc(n)}" aria-label="Progresso attuale"><button class="btn sq" data-act="inc" type="button" aria-label="Più">+</button><span class="of">di ${t.m?money(t.x):nf.format(t.x)}</span></div>`;}
+ if(t.sub)h+=subHTML(t);
+ h+=`<label class="lab" for="n${t.i}">Note</label><textarea id="n${t.i}" data-act="note" rows="2" placeholder="Dove sei arrivato, cosa manca…">${esc(s.note)}</textarea>`;
+ if(s.d&&s.at)h+=`<p class="when">Ottenuto il ${esc(new Date(s.at).toLocaleDateString("it-IT",{day:"numeric",month:"long",year:"numeric"}))}${s.src==="p"?" · da PSN":""}</p>`;
+ return h;
+}
+function rowHTML(t){
+ const s=st(t.i),d=!!s.d,open=OPEN.has(t.i),vis=shown(t),p=prog(t);
+ const tag=t.k?`<span class="tag k-${t.k}">${KIND[t.k]}</span>`:"";
+ let extra="";
+ if(p&&vis&&!d){const l=leftText(t,p);extra=`<span class="mini"><i style="width:${pctOf(p)}%"></i></span><span class="rp">${esc(t.m?`${money(p.cur)} / ${money(p.need)}`:`${nf.format(p.raw??p.cur)}/${nf.format(p.need)}`)} · ${esc(l.charAt(0).toLowerCase()+l.slice(1))}</span>`;}
+ return `<div class="row${d?" done":""}" data-id="${t.i}"><button class="chk" type="button" aria-pressed="${d}" aria-label="${d?"Segna come mancante":"Segna come ottenuto"}: ${vis?esc(t.n):"trofeo nascosto"}"><svg><use href="#ok"/></svg></button><button class="rh" type="button" aria-expanded="${open}" aria-controls="p${t.i}"><svg class="cup g-${t.g}" role="img" aria-label="${GR[t.g]}"><use href="#cup"/></svg><span class="rt"><span class="rn${vis?"":" hid"}">${vis?esc(t.n):"Trofeo nascosto"}</span><span class="rd">${vis?esc(t.d):GR[t.g]+" · tocca per vedere"}</span>${extra}</span>${tag}<svg class="chev" aria-hidden="true"><use href="#chev"/></svg></button><div class="pan" id="p${t.i}"${open?"":" hidden"}>${open?panHTML(t):""}</div></div>`;
+}
+function goalsHTML(){
+ const list=BASE.filter(t=>!done(t.i)&&prog(t)).map(t=>({t,p:prog(t)})).sort((a,b)=>b.p.cur/b.p.need-a.p.cur/a.p.need);
+ if(!list.length)return `<p class="empty">Nessun obiettivo in corso.</p>`;
+ return list.map(({t,p})=>{const vis=shown(t);return `<button class="gl" type="button" data-go="${t.i}"><span class="gn">${vis?esc(t.n):"Trofeo nascosto"}</span><span class="gb"><i style="width:${pctOf(p)}%"></i></span><span class="gv">${vis?esc(leftText(t,p)):"tocca per vedere"}</span></button>`;}).join("");
+}
+function renderGoals(){const r=$("#goalRows");if(r)r.innerHTML=goalsHTML();const n=$("#goalN");if(n)n.textContent=String(BASE.filter(t=>!done(t.i)&&prog(t)).length);}
+function renderList(){
+ const L=$("#list"),a=document.activeElement;
+ if(L.contains(a)&&(a.tagName==="TEXTAREA"||a.tagName==="INPUT")){dirty=true;return;}
+ dirty=false;
+ const gClosed=!!P.closed.goal;
+ L.innerHTML=`<section class="sec" data-sec="goal"><button class="sec-h" type="button" aria-expanded="${!gClosed}"><span><span class="sec-t">A che punto sei</span><br><span class="sec-s">quanto manca a ogni obiettivo</span></span><span class="sec-n" id="goalN"></span><svg class="chev" aria-hidden="true"><use href="#chev"/></svg></button><div class="rows" id="goalRows"${gClosed?" hidden":""}></div></section>`+
+ SECS.map(([k,label,sub])=>{const ts=T.filter(t=>t.s===k),vis=ts.filter(match),closed=!!P.closed[k];
+  return `<section class="sec" data-sec="${k}"><button class="sec-h" type="button" aria-expanded="${!closed}"><span><span class="sec-t">${label}</span>${sub?`<br><span class="sec-s">${sub}</span>`:""}</span><span class="sec-n"></span><svg class="chev" aria-hidden="true"><use href="#chev"/></svg></button><div class="rows"${closed?" hidden":""}>${vis.length?vis.map(rowHTML).join(""):`<p class="empty">${P.f==="todo"&&!q?"Tutto fatto qui.":"Nessun trofeo con questo filtro."}</p>`}</div></section>`;}).join("");
+ renderGoals();stats();
+}
+function refreshRow(id){
+ const el=document.querySelector(`.row[data-id="${id}"]`);if(!el)return;
+ if(!match(byId.get(id))){renderList();return;}
+ const tmp=document.createElement("div");tmp.innerHTML=rowHTML(byId.get(id));el.replaceWith(tmp.firstElementChild);
+}
+function focusIn(id,sel){const e=document.querySelector(`.row[data-id="${id}"] ${sel}`);if(e)e.focus();}
+function stats(){
+ const dn=BASE.filter(t=>done(t.i)).length;
+ $("#pct").textContent=Math.floor(dn/BASE.length*100)+"%";
+ $("#cnt").textContent=`${dn} di ${BASE.length} trofei`;
+ const order=["g","s","b"];
+ $("#ticks").innerHTML=order.flatMap(g=>BASE.filter(t=>t.g===g)).map(t=>`<i class="tk g-${t.g}${done(t.i)?" on":""}" title="${esc(shown(t)?t.n:"Trofeo nascosto")} · ${GR[t.g]}"></i>`).join("");
+ $("#grades").innerHTML=order.map(g=>{const a=BASE.filter(t=>t.g===g);return `<span><i class="dot g-${g}"></i>${GR[g]} <b>${a.filter(t=>done(t.i)).length}/${a.length}</b></span>`;}).join("");
+ const pl=$("#plat");pl.classList.toggle("on",done(1));pl.setAttribute("aria-pressed",String(done(1)));
+ document.querySelectorAll(".sec").forEach(el=>{if(el.dataset.sec==="goal")return;const ts=T.filter(t=>t.s===el.dataset.sec),n=ts.filter(t=>done(t.i)).length,e=el.querySelector(".sec-n");e.textContent=`${n}/${ts.length}`;e.classList.toggle("full",n===ts.length);});
+}
+function segUI(){document.querySelectorAll(".seg button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.f===P.f)));}
+function goTo(id){
+ const t=byId.get(id);if(!match(t)){P.f="all";q="";$("#q").value="";segUI();savePrefs();}
+ P.closed[t.s]=false;savePrefs();OPEN.add(id);renderList();
+ const row=document.querySelector(`.row[data-id="${id}"]`);if(row){row.scrollIntoView({behavior:"smooth",block:"start"});row.querySelector(".rh").focus({preventScroll:true});}
+}
+
+const L=$("#list");
+L.addEventListener("click",e=>{
+ const sh=e.target.closest(".sec-h");
+ if(sh){const k=sh.parentElement.dataset.sec;P.closed[k]=!P.closed[k];savePrefs();sh.setAttribute("aria-expanded",String(!P.closed[k]));sh.nextElementSibling.hidden=!!P.closed[k];return;}
+ const go=e.target.closest("[data-go]");if(go){goTo(+go.dataset.go);return;}
+ const row=e.target.closest(".row");if(!row)return;
+ const id=+row.dataset.id,t=byId.get(id);
+ if(e.target.closest(".chk")){toggle(id);focusIn(id,".chk");return;}
+ if(e.target.closest(".rh")){OPEN.has(id)?OPEN.delete(id):OPEN.add(id);refreshRow(id);focusIn(id,".rh");return;}
+ const el=e.target.closest("[data-act]");if(!el)return;
+ const act=el.dataset.act,k=el.dataset.k,again=`[data-act="${act}"]${k?`[data-k="${k}"]`:""}`;
+ if(act==="rev"){S.rev[id]=1;touch();refreshRow(id);stats();renderGoals();focusIn(id,".rh");return;}
+ if(act==="inc"||act==="dec"){const step=t.m?5000:t.x>=250?5:1;setN(id,(st(id).n||0)+(act==="inc"?step:-step));}
+ else if(act==="it"||act==="cd")subSet(id,k,(st(id).sub||{})[k]?0:1);
+ else if(act==="mi"||act==="md")subSet(id,k,((st(id).sub||{})[k]||0)+(act==="mi"?1:-1));
+ else if(act==="ca"||act==="cc")setCards(id,k,act==="ca");
+ else if(act==="so"){const key=id+":"+k;OPENSET.has(key)?OPENSET.delete(key):OPENSET.add(key);refreshRow(id);}
+ else return;
+ focusIn(id,again);
+});
+L.addEventListener("change",e=>{
+ const a=e.target.dataset.act;if(a!=="num"&&a!=="mn")return;
+ const id=+e.target.closest(".row").dataset.id,val=String(e.target.value).replace(/\D/g,"");
+ if(a==="num")setN(id,val);else subSet(id,e.target.dataset.k,val);
+});
+let noteT;
+L.addEventListener("input",e=>{if(e.target.dataset.act==="note"){const id=+e.target.closest(".row").dataset.id;setT(id,{note:e.target.value.slice(0,2000)});clearTimeout(noteT);noteT=setTimeout(touch,700);}});
+L.addEventListener("focusout",()=>setTimeout(()=>{if(dirty)renderList();},0));
+
+document.querySelectorAll(".seg button").forEach(b=>b.addEventListener("click",()=>{P.f=b.dataset.f;savePrefs();segUI();renderList();}));
+$("#q").addEventListener("input",e=>{q=e.target.value.trim().toLowerCase();renderList();});
+$("#spoil").checked=!!P.spoil;
+$("#spoil").addEventListener("change",e=>{P.spoil=e.target.checked;savePrefs();renderList();});
+$("#plat").addEventListener("click",()=>toggle(1));
+
+/* ---- PSN ---- */
+let syncing=false;
+const msg=(t,err)=>{const m=$("#syncMsg");m.textContent=t;m.classList.toggle("err",!!err);};
+function chipUI(){$("#syncChip").textContent=onClaude||!P.url?"Collega PSN":`PSN · ${P.last?hhmm(P.last):"mai"}`;}
+const key=s=>String(s||"").toLowerCase().split(/\s+/).filter(w=>!w.includes("*")).join("").replace(/[^a-z0-9]/g,"");
+function mergePSN(list){
+ const used=new Set(),map=new Map();let added=0,changed=false;
+ for(const t of T){const k=key(t.n);const p=list.find(x=>!used.has(x.id)&&(key(x.name)===k||(k.length>=8&&key(x.name).includes(k))));if(p){used.add(p.id);map.set(t.i,p);}}
+ for(const t of T){if(map.has(t.i))continue;const p=list.find(x=>!used.has(x.id)&&x.id===t.i-1&&String(x.type||"")[0]===t.g);if(p){used.add(p.id);map.set(t.i,p);}}
+ for(const [id,p] of map){const s=st(id),t=byId.get(id),at=typeof p.earnedAt==="string"&&!isNaN(Date.parse(p.earnedAt))?p.earnedAt:null;
+  if(p.earned&&!s.d){setT(id,{d:1,at:at||new Date().toISOString(),src:"p"});added++;changed=true;}
+  else if(p.earned&&s.src!=="p"&&at){setT(id,{src:"p",at});changed=true;}
+  const pr=Number(p.progress),tg=Number(p.target),rt=Number(p.rate);
+  const frac=p.progress!=null&&Number.isFinite(pr)&&tg>0?pr/tg:p.rate!=null&&Number.isFinite(rt)?rt/100:null;
+  if(frac!=null&&frac>0){
+   const f=Math.min(1,frac),pct=Math.round(f*100);
+   if(t.x){const n=Math.min(t.x,Math.round(f*t.x));if(n>(s.n||0)){setT(id,{n});changed=true;}}
+   if(pct!==s.pp){setT(id,{pp:pct});changed=true;}
+   const real=tg>0&&p.progress!=null&&Number.isFinite(pr),npt=real?Math.floor(tg):100,npv=real?Math.min(npt,Math.floor(pr)):pct;
+   if(npt!==s.pt||npv!==s.pv){setT(id,{pt:npt,pv:npv});changed=true;}
+  }}
+ if(changed){touch();renderList();}
+ return {matched:map.size,added};
+}
+async function sync(manual){
+ if(onClaude){if(manual)$("#psn").scrollIntoView({behavior:"smooth"});return;}
+ if(!P.url){if(manual){$("#psn").scrollIntoView({behavior:"smooth"});msg("Inserisci l'indirizzo del tuo Worker.");}return;}
+ if(syncing)return;syncing=true;msg("Sincronizzo…");
+ try{
+  const r=await fetch(P.url.replace(/\/+$/,"")+"/trophies",{headers:P.key?{"X-Key":P.key}:{},cache:"no-store"});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok||!j.ok)throw new Error(typeof j.error==="string"?j.error:"risposta "+r.status);
+  const n=mergePSN(Array.isArray(j.trophies)?j.trophies:[]);
+  P.last=new Date().toISOString();savePrefs();
+  msg(`Aggiornato alle ${hhmm(P.last)} · ${n.matched} di 55 trofei abbinati${n.added?` · ${n.added} nuovi spuntati`:""}`);
+ }catch(err){msg("Sincronizzazione non riuscita: "+(err&&err.message||err),true);}
+ finally{syncing=false;chipUI();}
+}
+$("#syncChip").addEventListener("click",()=>sync(true));
+$("#syncNow").addEventListener("click",()=>sync(true));
+$("#wUrl").value=P.url;$("#wKey").value=P.key;$("#auto").checked=!!P.auto;
+function readUrl(){
+ let v=$("#wUrl").value.trim().replace(/\/trophies\/?$/i,"").replace(/\/+$/,"");
+ if(v&&!/^https?:\/\//i.test(v))v="https://"+v;
+ v=v.replace(/^http:\/\//i,"https://");
+ let ok=false;try{ok=!!v&&new URL(v).hostname.includes(".");}catch(e){}
+ P.url=ok?v:"";if(ok)$("#wUrl").value=v;else if(v)msg("Indirizzo del Worker non valido",true);
+ savePrefs();chipUI();
+}
+$("#wUrl").addEventListener("change",readUrl);
+$("#syncNow").addEventListener("click",readUrl,true);
+$("#wKey").addEventListener("change",e=>{P.key=e.target.value.trim();savePrefs();});
+$("#auto").addEventListener("change",e=>{P.auto=e.target.checked;savePrefs();});
+if(onClaude){$("#claudeNote").hidden=false;$("#psnForm").hidden=true;}
+setInterval(()=>{if(P.auto&&P.url&&!document.hidden)sync();},120000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&P.auto&&P.url&&(!P.last||Date.now()-Date.parse(P.last)>60000))sync();});
+
+/* ---- Backup ---- */
+const bmsg=(t,err)=>{const m=$("#bkMsg");m.textContent=t;m.classList.toggle("err",!!err);};
+$("#exp").addEventListener("click",async()=>{
+ const code=btoa(unescape(encodeURIComponent(JSON.stringify({u:S.u,t:S.t,rev:S.rev}))));$("#bk").value=code;
+ try{await navigator.clipboard.writeText(code);bmsg("Copiato. Incollalo nell'altro browser e premi Importa.");}catch(e){$("#bk").select();bmsg("Copia il codice qui sopra.");}
+});
+$("#imp").addEventListener("click",()=>{
+ try{const o=JSON.parse(decodeURIComponent(escape(atob($("#bk").value.trim()))));if(!o||typeof o.t!=="object")throw 0;
+  S=clean(o);touch();renderList();bmsg("Progressi importati.");}catch(e){bmsg("Codice non valido.",true);}
+});
+let resetArm=0;
+$("#reset").addEventListener("click",e=>{
+ if(Date.now()-resetArm>4000){resetArm=Date.now();e.target.textContent="Sicuro? Tocca di nuovo";setTimeout(()=>{e.target.textContent="Azzera tutto";},4000);return;}
+ resetArm=0;e.target.textContent="Azzera tutto";S={u:0,t:{},rev:{}};touch();OPEN.clear();OPENSET.clear();renderList();bmsg("Tutto azzerato.");
+});
+
+/* ---- Salvataggio sul tuo account Claude (solo su claude.ai) ---- */
+let ref=null,writing=false,pending=false,lastW="",remoteT;
+const cloud=(t,err)=>{const e=$("#save");e.textContent=t;e.style.fontWeight=err?"600":"";};
+function queueRemote(){if(!ref)return;clearTimeout(remoteT);remoteT=setTimeout(pushRemote,900);}
+async function pushRemote(){
+ if(!ref)return;if(writing){pending=true;return;}
+ const body={u:S.u,t:S.t,rev:S.rev},js=JSON.stringify(body);if(js===lastW)return;
+ writing=true;
+ try{await ref.set(body);lastW=js;cloud("Salvato sul tuo account Claude");}
+ catch(e){const c=e&&e.code;if(c==="unavailable")setTimeout(queueRemote,1500+Math.random()*1500);else{cloud("Salvataggio online non riuscito: i progressi restano in questo browser",true);if(c!=="resource_exhausted")ref=null;}}
+ finally{writing=false;if(pending){pending=false;queueRemote();}}
+}
+(async()=>{
+ const c=window.claude;if(!c||typeof c.use!=="function")return;
+ const db=await c.use("db");if(!db)return;
+ const user=await c.use("user");const uid=user?await user.id():null;if(!uid)return;
+ ref=db.collection("data/users/"+uid).doc("gta6");
+ let first=true;const timer=setTimeout(()=>cloud("Salvataggio online non raggiungibile per ora",true),10000);
+ ref.onSnapshot(snap=>{
+  const fresh=!snap.metadata.fromCache;if(fresh)clearTimeout(timer);
+  if(snap.metadata.hasPendingWrites)return;
+  if(!snap.exists){if(fresh&&first&&S.u>0)queueRemote();if(fresh)first=false;return;}
+  const d=clean(snap.data()||{});
+  if(d.u>S.u){S=d;lastW=JSON.stringify({u:S.u,t:S.t,rev:S.rev});ls.set(LK,S);renderList();}
+  else if(d.u<S.u&&fresh&&first)queueRemote();
+  if(fresh){first=false;cloud("Salvato sul tuo account Claude");}
+ },()=>{clearTimeout(timer);ref=null;cloud("Salvataggio online non disponibile: i progressi restano in questo browser",true);});
+})();
+
+segUI();chipUI();renderList();
+if(P.url&&!onClaude)sync();
+}
+</script>
+</body>
+</html>
