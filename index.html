@@ -202,7 +202,9 @@ footer{padding:0 max(5vw,16px) 40px;font-size:13px;color:var(--mut)}
    <div class="grid2">
     <label>Indirizzo del Worker<input id="wUrl" type="url" inputmode="url" placeholder="https://gta6-trofei.tuonome.workers.dev" autocomplete="off"></label>
     <label>Chiave di accesso (facoltativa)<input id="wKey" type="password" autocomplete="off"></label>
+    <label>Nome PSN (solo per gli amici)<input id="wUser" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="vuoto = account del Worker"></label>
    </div>
+   <p class="mut" style="font-size:14px">Un amico usa questo stesso indirizzo e scrive qui il suo nome PSN: i suoi trofei devono essere visibili a "Chiunque" nella privacy della PS5. I suoi progressi restano nel suo browser.</p>
    <div class="acts">
     <button class="btn main" id="syncNow" type="button">Sincronizza ora</button>
     <label class="sw"><input type="checkbox" id="auto"> Aggiorna da solo ogni 2 minuti</label>
@@ -381,7 +383,7 @@ function clean(d){
  return o;
 }
 let S=clean(ls.get(LK)||{});
-let P=Object.assign({f:"all",spoil:false,closed:{},url:"",key:"",auto:true,last:""},ls.get(PK)||{});
+let P=Object.assign({f:"all",spoil:false,closed:{},url:"",key:"",user:"",auto:true,last:""},ls.get(PK)||{});
 const OPEN=new Set(),OPENSET=new Set();let q="",dirty=false;
 const st=id=>S.t[id]||{};
 const done=id=>!!st(id).d;
@@ -468,7 +470,7 @@ function match(t){
 }
 function progHTML(t){
  const p=prog(t);if(!p)return "";
- let h=`<div class="goal"><p class="left">${esc(leftText(t,p))}</p><div class="bar2"><i style="width:${pctOf(p)}%"></i></div><p class="mut sm">${esc(curText(t,p))} · ${pctOf(p)}%</p>`;
+ let h=`<div class="goal"><p class="left">${esc(leftText(t,p))}</p><div class="bar2"><i style="width:${pctOf(p)}%"></i></div><p class="mut sm">${esc(curText(t,p))}${p.pct?"":` · ${pctOf(p)}%`}</p>`;
  const s=st(t.i);
  if(s.pt>0&&s.pv!=null&&!p.psn&&!t.m)h+=`<p class="mut sm">Secondo la PS5: ${nf.format(s.pv)} di ${nf.format(s.pt)} (${s.pp||0}%)</p>`;
  if(p.psn&&p.mine!=null&&t.sub)h+=`<p class="mut sm">Nella lista qui sotto ne hai segnati ${nf.format(p.mine)}: spunta gli altri per vedere quali mancano.</p>`;
@@ -617,12 +619,12 @@ async function sync(manual){
  if(!P.url){if(manual){$("#psn").scrollIntoView({behavior:"smooth"});msg("Inserisci l'indirizzo del tuo Worker.");}return;}
  if(syncing)return;syncing=true;msg("Sincronizzo…");
  try{
-  const r=await fetch(P.url.replace(/\/+$/,"")+"/trophies",{headers:P.key?{"X-Key":P.key}:{},cache:"no-store"});
+  const r=await fetch(P.url.replace(/\/+$/,"")+"/trophies"+(P.user?"?user="+encodeURIComponent(P.user):""),{headers:P.key?{"X-Key":P.key}:{},cache:"no-store"});
   const j=await r.json().catch(()=>({}));
   if(!r.ok||!j.ok)throw new Error(typeof j.error==="string"?j.error:"risposta "+r.status);
   const n=mergePSN(Array.isArray(j.trophies)?j.trophies:[]);
   P.last=new Date().toISOString();savePrefs();
-  msg(`Aggiornato alle ${hhmm(P.last)} · ${n.matched} di 55 trofei abbinati${n.added?` · ${n.added} nuovi spuntati`:""}`);
+  msg(`Aggiornato alle ${hhmm(P.last)}${typeof j.user==="string"?` · account ${j.user}`:""} · ${n.matched} di 55 trofei abbinati${n.added?` · ${n.added} nuovi spuntati`:""}`);
  }catch(err){msg("Sincronizzazione non riuscita: "+(err&&err.message||err),true);}
  finally{syncing=false;chipUI();}
 }
@@ -640,6 +642,10 @@ function readUrl(){
 $("#wUrl").addEventListener("change",readUrl);
 $("#syncNow").addEventListener("click",readUrl,true);
 $("#wKey").addEventListener("change",e=>{P.key=e.target.value.trim();savePrefs();});
+function dropPSN(){for(const id of Object.keys(S.t)){const s=Object.assign({},S.t[id]);if(s.src==="p"){delete s.d;delete s.at;delete s.src;}delete s.pv;delete s.pt;delete s.pp;S.t[id]=s;}touch();renderList();}
+$("#wUser").value=P.user;
+$("#wUser").addEventListener("change",e=>{const v=e.target.value.trim();if(v&&!/^[A-Za-z0-9_-]{3,16}$/.test(v)){msg("Nome PSN non valido: 3-16 caratteri, lettere, numeri, - e _",true);e.target.value=P.user;return;}
+ if(v.toLowerCase()!==P.user.toLowerCase()){P.user=v;P.last="";savePrefs();dropPSN();if(P.url)sync();}});
 $("#auto").addEventListener("change",e=>{P.auto=e.target.checked;savePrefs();});
 if(onClaude){$("#claudeNote").hidden=false;$("#psnForm").hidden=true;}
 setInterval(()=>{if(P.auto&&P.url&&!document.hidden)sync();},120000);
@@ -653,7 +659,7 @@ $("#exp").addEventListener("click",async()=>{
 });
 $("#imp").addEventListener("click",()=>{
  try{const o=JSON.parse(decodeURIComponent(escape(atob($("#bk").value.trim()))));if(!o||typeof o.t!=="object")throw 0;
-  S=clean(o);touch();renderList();bmsg("Progressi importati.");}catch(e){bmsg("Codice non valido.",true);}
+  S=clean(o);touch();renderList();bmsg("Progressi importati.");if(P.url&&!onClaude)sync();}catch(e){bmsg("Codice non valido.",true);}
 });
 let resetArm=0;
 $("#reset").addEventListener("click",e=>{
