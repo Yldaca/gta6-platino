@@ -117,6 +117,7 @@ footer{padding:0 max(5vw,16px) 40px;font-size:13px;color:var(--mut)}
 .goal{margin:2px 0 14px;padding:12px 14px;border-radius:12px;background:var(--bg);border:1px solid var(--line)}
 .left{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;font-size:28px;line-height:1.1;margin:0 0 8px}
 .goal .bar2{margin-top:0}
+.chko{color:var(--teal);font-weight:600}.chkw{color:var(--accent);font-weight:600}
 .sm{font-size:14px;margin:8px 0 0}
 .subt{display:block;font-weight:600;color:var(--mut);font-size:14px;margin:16px 0 2px}
 .gh{display:flex;justify-content:space-between;gap:10px;margin:14px 0 2px;font-weight:600;font-size:14px;color:var(--mut)}
@@ -200,7 +201,7 @@ footer{padding:0 max(5vw,16px) 40px;font-size:13px;color:var(--mut)}
   <p class="note" id="claudeNote" hidden>Su claude.ai questa pagina non può contattare server esterni, quindi qui funziona solo la spunta manuale (salvata sul tuo account Claude, anche da iPhone). Per la sincronizzazione PSN apri la copia su GitHub Pages.</p>
   <div id="psnForm">
    <div class="grid2">
-    <label>Indirizzo del Worker<input id="wUrl" type="url" inputmode="url" placeholder="https://gta6-trofei.tuonome.workers.dev" autocomplete="off"></label>
+    <label>Indirizzo del Worker (vuoto = quello già impostato)<input id="wUrl" type="url" inputmode="url" placeholder="https://gta6-trofei.acertrust45.workers.dev" autocomplete="off"></label>
     <label>Chiave di accesso (facoltativa)<input id="wKey" type="password" autocomplete="off"></label>
     <label>Nome PSN (solo per gli amici)<input id="wUser" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="vuoto = account del Worker"></label>
    </div>
@@ -368,6 +369,7 @@ const nf=new Intl.NumberFormat("it-IT");
 const money=v=>nf.format(v)+" $";
 const hhmm=iso=>new Date(iso).toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"});
 const onClaude=/claude/i.test(location.hostname);
+const WORKER="https://gta6-trofei.acertrust45.workers.dev";
 
 function clean(d){
  const o={u:+(d&&d.u)||0,t:{},rev:{}};const src=d&&d.t&&typeof d.t==="object"?d.t:{};
@@ -473,7 +475,13 @@ function progHTML(t){
  let h=`<div class="goal"><p class="left">${esc(leftText(t,p))}</p><div class="bar2"><i style="width:${pctOf(p)}%"></i></div><p class="mut sm">${esc(curText(t,p))}${p.pct?"":` · ${pctOf(p)}%`}</p>`;
  const s=st(t.i);
  if(s.pt>0&&s.pv!=null&&!p.psn&&!t.m)h+=`<p class="mut sm">Secondo la PS5: ${nf.format(s.pv)} di ${nf.format(s.pt)} (${s.pp||0}%)</p>`;
- if(p.psn&&p.mine!=null&&t.sub)h+=`<p class="mut sm">Nella lista qui sotto ne hai segnati ${nf.format(p.mine)}: spunta gli altri per vedere quali mancano.</p>`;
+ const base=t.sub?progManual(t):null;
+ if(base&&s.pt>0&&s.pv!=null&&s.pt===base.need){
+  const mine=base.raw??base.cur,ps=Math.min(s.pv,s.pt),u=t.u||["",""];
+  if(mine<ps)h+=`<p class="sm chkw">Nella lista ne hai segnati ${nf.format(mine)}, la PS5 ne conta ${nf.format(ps)}: segnane altri ${nf.format(ps-mine)} e quelli rimasti vuoti saranno quelli che ti mancano.</p>`;
+  else if(mine===ps)h+=`<p class="sm chko">Lista uguale alla PS5: quelli senza spunta sono quelli che ti mancano.</p>`;
+  else h+=`<p class="sm chkw">Hai segnato ${nf.format(mine)} ${u[1]}, ma la PS5 ne conta ${nf.format(ps)}: controlla la lista.</p>`;
+ }
  return h+"</div>";
 }
 function subHTML(t){
@@ -593,7 +601,8 @@ $("#plat").addEventListener("click",()=>toggle(1));
 /* ---- PSN ---- */
 let syncing=false;
 const msg=(t,err)=>{const m=$("#syncMsg");m.textContent=t;m.classList.toggle("err",!!err);};
-function chipUI(){$("#syncChip").textContent=onClaude||!P.url?"Collega PSN":`PSN · ${P.last?hhmm(P.last):"mai"}`;}
+const canSync=()=>!onClaude&&!!(P.url||P.user);
+function chipUI(){$("#syncChip").textContent=!canSync()?"Collega PSN":`PSN · ${P.last?hhmm(P.last):"mai"}`;}
 const key=s=>String(s||"").toLowerCase().split(/\s+/).filter(w=>!w.includes("*")).join("").replace(/[^a-z0-9]/g,"");
 function mergePSN(list){
  const used=new Set(),map=new Map();let added=0,changed=false;
@@ -616,10 +625,10 @@ function mergePSN(list){
 }
 async function sync(manual){
  if(onClaude){if(manual)$("#psn").scrollIntoView({behavior:"smooth"});return;}
- if(!P.url){if(manual){$("#psn").scrollIntoView({behavior:"smooth"});msg("Inserisci l'indirizzo del tuo Worker.");}return;}
+ if(!canSync()){if(manual){$("#psn").scrollIntoView({behavior:"smooth"});msg("Scrivi il tuo nome PSN nel campo qui sopra e premi Sincronizza ora.");$("#wUser").focus();}return;}
  if(syncing)return;syncing=true;msg("Sincronizzo…");
  try{
-  const r=await fetch(P.url.replace(/\/+$/,"")+"/trophies"+(P.user?"?user="+encodeURIComponent(P.user):""),{headers:P.key?{"X-Key":P.key}:{},cache:"no-store"});
+  const r=await fetch((P.url||WORKER).replace(/\/+$/,"")+"/trophies"+(P.user?"?user="+encodeURIComponent(P.user):""),{headers:P.key?{"X-Key":P.key}:{},cache:"no-store"});
   const j=await r.json().catch(()=>({}));
   if(!r.ok||!j.ok)throw new Error(typeof j.error==="string"?j.error:"risposta "+r.status);
   const n=mergePSN(Array.isArray(j.trophies)?j.trophies:[]);
@@ -645,11 +654,11 @@ $("#wKey").addEventListener("change",e=>{P.key=e.target.value.trim();savePrefs()
 function dropPSN(){for(const id of Object.keys(S.t)){const s=Object.assign({},S.t[id]);if(s.src==="p"){delete s.d;delete s.at;delete s.src;}delete s.pv;delete s.pt;delete s.pp;S.t[id]=s;}touch();renderList();}
 $("#wUser").value=P.user;
 $("#wUser").addEventListener("change",e=>{const v=e.target.value.trim();if(v&&!/^[A-Za-z0-9_-]{3,16}$/.test(v)){msg("Nome PSN non valido: 3-16 caratteri, lettere, numeri, - e _",true);e.target.value=P.user;return;}
- if(v.toLowerCase()!==P.user.toLowerCase()){P.user=v;P.last="";savePrefs();dropPSN();if(P.url)sync();}});
+ if(v.toLowerCase()!==P.user.toLowerCase()){P.user=v;P.last="";savePrefs();dropPSN();if(canSync())sync();}});
 $("#auto").addEventListener("change",e=>{P.auto=e.target.checked;savePrefs();});
 if(onClaude){$("#claudeNote").hidden=false;$("#psnForm").hidden=true;}
-setInterval(()=>{if(P.auto&&P.url&&!document.hidden)sync();},120000);
-document.addEventListener("visibilitychange",()=>{if(!document.hidden&&P.auto&&P.url&&(!P.last||Date.now()-Date.parse(P.last)>60000))sync();});
+setInterval(()=>{if(P.auto&&canSync()&&!document.hidden)sync();},120000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&P.auto&&canSync()&&(!P.last||Date.now()-Date.parse(P.last)>60000))sync();});
 
 /* ---- Backup ---- */
 const bmsg=(t,err)=>{const m=$("#bkMsg");m.textContent=t;m.classList.toggle("err",!!err);};
@@ -659,7 +668,7 @@ $("#exp").addEventListener("click",async()=>{
 });
 $("#imp").addEventListener("click",()=>{
  try{const o=JSON.parse(decodeURIComponent(escape(atob($("#bk").value.trim()))));if(!o||typeof o.t!=="object")throw 0;
-  S=clean(o);touch();renderList();bmsg("Progressi importati.");if(P.url&&!onClaude)sync();}catch(e){bmsg("Codice non valido.",true);}
+  S=clean(o);touch();renderList();bmsg("Progressi importati.");if(canSync())sync();}catch(e){bmsg("Codice non valido.",true);}
 });
 let resetArm=0;
 $("#reset").addEventListener("click",e=>{
@@ -697,7 +706,7 @@ async function pushRemote(){
 })();
 
 segUI();chipUI();renderList();
-if(P.url&&!onClaude)sync();
+if(canSync())sync();
 }
 </script>
 </body>
