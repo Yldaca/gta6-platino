@@ -117,7 +117,14 @@ footer{padding:0 max(5vw,16px) 40px;font-size:13px;color:var(--mut)}
 .goal{margin:2px 0 14px;padding:12px 14px;border-radius:12px;background:var(--bg);border:1px solid var(--line)}
 .left{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;font-size:28px;line-height:1.1;margin:0 0 8px}
 .goal .bar2{margin-top:0}
-.chko{color:var(--teal);font-weight:600}.chkw{color:var(--accent);font-weight:600}
+.chko{color:var(--teal);font-weight:600}
+.maps{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}
+.ml{display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:8px 14px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--accent);font-weight:600;text-decoration:none;white-space:nowrap}
+.ml svg{width:16px;height:16px;fill:currentColor;flex:none}
+.ml:hover{border-color:var(--accent)}
+.ml.sm{min-height:36px;padding:6px 11px;font-size:14px}
+.itr{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line)}
+.itr .it{border-top:0;flex:1}.chkw{color:var(--accent);font-weight:600}
 .sm{font-size:14px;margin:8px 0 0}
 .subt{display:block;font-weight:600;color:var(--mut);font-size:14px;margin:16px 0 2px}
 .gh{display:flex;justify-content:space-between;gap:10px;margin:14px 0 2px;font-weight:600;font-size:14px;color:var(--mut)}
@@ -154,6 +161,7 @@ footer{padding:0 max(5vw,16px) 40px;font-size:13px;color:var(--mut)}
  <symbol id="cup" viewBox="0 0 24 24"><path d="M7 2h10v2h4v4a5 5 0 0 1-5 5h-.4A5 5 0 0 1 13 15.9V18h3.5v4h-9v-4H11v-2.1A5 5 0 0 1 8.4 13H8a5 5 0 0 1-5-5V4h4V2zm0 4H5v2a3 3 0 0 0 2 2.8V6zm10 0v4.8A3 3 0 0 0 19 8V6h-2z"/></symbol>
  <symbol id="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
  <symbol id="ok" viewBox="0 0 24 24"><path d="M5 12.5l4.3 4.3L19 7.2"/></symbol>
+ <symbol id="pin" viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></symbol>
 </svg>
 
 <header class="band hero">
@@ -225,7 +233,7 @@ footer{padding:0 max(5vw,16px) 40px;font-size:13px;color:var(--mut)}
  </div>
 </section>
 
-<footer><div class="wrap">Lista ufficiale di 55 trofei (pubblicata il 18 novembre 2026). Capitoli e consigli vengono dalle guide uscite al lancio; per alcuni trofei nascosti il requisito non è ancora confermato.</div></footer>
+<footer><div class="wrap">Lista ufficiale di 55 trofei (pubblicata il 18 novembre 2026). Capitoli e consigli vengono dalle guide uscite al lancio; per alcuni trofei nascosti il requisito non è ancora confermato. Le mappe si aprono su <a href="https://www.gtabase.com/it/gta-6/mappa/" target="_blank" rel="noopener">GTABase</a>, già filtrate sul trofeo.</div></footer>
 
 <script>
 {
@@ -351,6 +359,14 @@ const T=[
 {i:54,n:"Little Boxes",g:"b",s:"c2",k:"sb",d:"Compra tutte le proprietà con garage.",tip:"Dall'app Vice City Real Estate, dopo la missione Daily Driver (Cap. 2), o andando sul posto. I due garage gratis della storia non vanno comprati.",sub:SUB.garages,u:["garage","garage"]},
 {i:55,n:"On the Spot",g:"b",s:"c2",k:"sb",d:"Registra 10 veicoli sull'app Scooter Bros.",tip:"Da Moses a Port Gellhorn. Ti serve posto nei garage: usa auto economiche.",x:10,u:["veicolo","veicoli"]}
 ];
+const MAPURL="https://www.gtabase.com/it/gta-6/mappa/?feature=";
+const MAPS={17:[["shooting-range","Poligoni di tiro"]],18:[["drone-race","Gare di droni"]],19:[["race","Gare"],["race-challenge","Sfide di gara"]],20:[["fishing","Luoghi di pesca"]],21:[["arcade","Macchine arcade"]],28:[["meditation","Meditazioni"]],29:[["hunting","Luoghi di caccia"]],34:[["smash-n-grab","Smash 'n' Grab"]],36:[["gang-operation","Operazioni illegali"]],37:[["airports","Aeroporti"]],39:[["smash-n-grab","Smash 'n' Grab"]],40:[["bank","Banche"]],43:[["gang-operation","Operazioni illegali"]],46:[["gang-operation","Operazioni illegali"]],49:[["payday-loan","Payday Loans"]],52:[["payday-loan","Payday Loans"],["bank","Banche"],["fence","Ricettatori"]],53:[["ammu-nation","Ammu-Nation"],["vehicle-mod-shop","Officine"],["tattoo","Tatuaggi"]],54:[["garages","Garage"]]};
+const ITEMMAP={15:{jump:"stunt-jumps",bridge:"under-the-bridge",knife:"knife-flight",base:"base-jump"},16:{fish:"fishing",hunt:"hunting",golf:"golf",range:"shooting-range",pool:"pool",hoop:"basketball",arcade:"arcade",race:"race",stunt:"stunt-jumps"},31:{lm:"waink-landmark",cu:"waink-curiosity",sc:"waink-sculpture",pw:"waink-peewee",nf:"waink-noflusher"},
+ 14:{s3:"gang-operation",s4:"bank",s5:"payday-loan",s6:"smash-n-grab",s8:"fence",s9:"fence",s10:"fence",s11:"bank",s12:"vehicle-request",e1:"treasure",e4:"underwater",e5:"magazine",e6:"meditation",e7:"cocaine-flamingos",e8:"playlist",e9:"style-magazine",e10:"race",e11:"race-challenge",e12:"shooting-range",e13:"arcade",e14:"pool",e15:"mini-golf",e16:"basketball",e17:"drone-race",e18:"stunt-jumps",e20:"hunting",d2:"weapon-spawn"}};
+const CARDMAP={vcf:"vice-city-flamingos",vcn:"vice-city-narcos",vcm:"vice-city-manatees",vcfc:"vice-city-club-de-futbol",lcs:"liberty-city-swingers",lcp:"liberty-city-penetrators",lcw:"liberty-city-wrath",lsc:"los-santos-corkers",lsp:"los-santos-panic",lspo:"los-santos-pounders",bw:"backyard-wrestling",anth:"americas-next-top-hooker",dd:"delights",jhd:"jack-of-hearts",n9d:"nine1nine",lor:"legends-of-ratface",rw:"right-wing",ecu:"ed-comics"};
+for(const t of T){if(MAPS[t.i])t.map=MAPS[t.i];const im=ITEMMAP[t.i];if(im&&t.sub&&t.sub.items)for(const it of t.sub.items)if(im[it.k])it.m=im[it.k];}
+for(const set of SUB.cards.sets)set.m="card-"+CARDMAP[set.k];
+const mapA=(slug,label,sm)=>`<a class="ml${sm?" sm":""}" href="${MAPURL+slug}" target="_blank" rel="noopener" aria-label="Mappa: ${esc(label)}"><svg aria-hidden="true"><use href="#pin"/></svg>${sm?"Mappa":esc(label)}</a>`;
 const SECS=[["c1","Capitolo 1"],["c2","Capitolo 2"],["c3","Capitolo 3"],["c4","Capitolo 4"],["c5","Capitolo 5"],["free","Fuori dai capitoli","si fanno quando vuoi"]];
 const GR={p:"Platino",g:"Oro",s:"Argento",b:"Bronzo"};
 const KIND={st:"Storia",sb:"Si sblocca qui",mc:"Possibile mancabile"};
@@ -491,18 +507,19 @@ function subHTML(t){
   for(const it of u.items){
    if(it.g&&it.g!==g){g=it.g;const gi=u.items.filter(x=>x.g===g);h+=`<p class="gh"><span>${esc(g)}</span><b>${gi.filter(x=>v[x.k]).length}/${gi.length}</b></p>`;}
    const on=!!v[it.k];
-   h+=`<button class="it${on?" on":""}" type="button" data-act="it" data-k="${esc(it.k)}" aria-pressed="${on}"><svg aria-hidden="true"><use href="#ok"/></svg><span><span class="il">${esc(it.l)}</span>${it.s?`<span class="is">${esc(it.s)}</span>`:""}</span>${it.p?`<span class="ip">${money(it.p)}</span>`:""}</button>`;
+   const b=`<button class="it${on?" on":""}" type="button" data-act="it" data-k="${esc(it.k)}" aria-pressed="${on}"><svg aria-hidden="true"><use href="#ok"/></svg><span><span class="il">${esc(it.l)}</span>${it.s?`<span class="is">${esc(it.s)}</span>`:""}</span>${it.p?`<span class="ip">${money(it.p)}</span>`:""}</button>`;
+   h+=it.m?`<div class="itr">${b}${mapA(it.m,it.l,1)}</div>`:b;
   }
   return h;
  }
  if(u.type==="multi")return h+u.items.map(it=>{const n=Math.min(v[it.k]||0,it.max);
-  return `<div class="mrow"><span><span class="il">${esc(it.l)}</span>${it.s?`<span class="is">${esc(it.s)}</span>`:""}</span><span class="mctl"><button class="btn sq" data-act="md" data-k="${esc(it.k)}" type="button" aria-label="Meno: ${esc(it.l)}">−</button><input class="num sm" data-act="mn" data-k="${esc(it.k)}" inputmode="numeric" value="${n}" aria-label="${esc(it.l)}"><button class="btn sq" data-act="mi" data-k="${esc(it.k)}" type="button" aria-label="Più: ${esc(it.l)}">+</button><span class="mof">/ ${it.max}</span></span></div>`;}).join("");
+  return `<div class="mrow"><span><span class="il">${esc(it.l)}</span>${it.s?`<span class="is">${esc(it.s)}</span>`:""}</span>${it.m?mapA(it.m,it.l,1):""}<span class="mctl"><button class="btn sq" data-act="md" data-k="${esc(it.k)}" type="button" aria-label="Meno: ${esc(it.l)}">−</button><input class="num sm" data-act="mn" data-k="${esc(it.k)}" inputmode="numeric" value="${n}" aria-label="${esc(it.l)}"><button class="btn sq" data-act="mi" data-k="${esc(it.k)}" type="button" aria-label="Più: ${esc(it.l)}">+</button><span class="mof">/ ${it.max}</span></span></div>`;}).join("");
  if(u.type==="cards")return h+u.sets.map(set=>{
   let f=0;for(let n=1;n<=set.n;n++)if(v[set.k+"."+n])f++;
   const open=OPENSET.has(t.i+":"+set.k);
   let s=`<div class="set${f===set.n?" full":""}"><button class="seth" type="button" data-act="so" data-k="${set.k}" aria-expanded="${open}"><span class="il">${esc(set.l)}</span><b>${f}/${set.n}</b><svg class="chev" aria-hidden="true"><use href="#chev"/></svg></button>`;
   if(open){s+=`<div class="cards">`;for(let n=1;n<=set.n;n++){const on=!!v[set.k+"."+n];s+=`<button class="cd${on?" on":""}" type="button" data-act="cd" data-k="${set.k}.${n}" aria-pressed="${on}" aria-label="${esc(set.l)}, carta ${n}">${n}</button>`;}
-   s+=`</div><div class="acts"><button class="btn" type="button" data-act="ca" data-k="${set.k}">Segna tutte</button><button class="btn" type="button" data-act="cc" data-k="${set.k}">Azzera set</button></div>`;}
+   s+=`</div><div class="acts"><button class="btn" type="button" data-act="ca" data-k="${set.k}">Segna tutte</button><button class="btn" type="button" data-act="cc" data-k="${set.k}">Azzera set</button>${mapA(set.m,"Dove sono le carte di questo set")}</div>`;}
   return s+"</div>";}).join("");
  return "";
 }
@@ -510,6 +527,8 @@ function panHTML(t){
  const s=st(t.i);
  if(!shown(t))return `<p class="mut">Trofeo nascosto: nome e requisito possono svelare la trama.</p><button class="btn" data-act="rev" type="button">Mostra spoiler</button>`;
  let h=`<dl><dt>Requisito</dt><dd>${esc(t.d)}</dd><dt>Come fare</dt><dd>${esc(t.tip)}</dd><dt>Grado</dt><dd>${GR[t.g]}</dd></dl>`;
+ if(t.map)h+=`<span class="lab">Sulla mappa (solo questi punti)</span><div class="maps">${t.map.map(([s,l])=>mapA(s,l)).join("")}</div>`;
+ else if(t.sub&&(t.sub.type==="cards"||t.sub.items?.some(it=>it.m)))h+=`<p class="mut sm">Tocca «Mappa» accanto a ogni voce per vedere solo quei punti.</p>`;
  h+=progHTML(t);
  if(t.x){const n=s.n||0;h+=`<span class="lab">${t.m?"Quanto hai fatto finora ($)":"Quanti ne hai"}</span><div class="ctl"><button class="btn sq" data-act="dec" type="button" aria-label="Meno">−</button><input class="num" data-act="num" inputmode="numeric" value="${esc(n)}" aria-label="Progresso attuale"><button class="btn sq" data-act="inc" type="button" aria-label="Più">+</button><span class="of">di ${t.m?money(t.x):nf.format(t.x)}</span></div>`;}
  if(t.sub)h+=subHTML(t);
